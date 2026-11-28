@@ -1,0 +1,53 @@
+# BUILD UP – Übungsprüfung und Quellen
+
+Stand: 28.11.2026 · App-Version 2.0.0
+
+## Technische Grundlage
+
+- **Skelett:** `js/skeleton.js` – ein 3D-Skelett mit festen Knochenlängen (Becken, Lendenwirbel, Brustkorb, Hals, Kopf, Schultern, Ellbogen, Handgelenke, Hüften, Knie, Sprunggelenke, Füße). Arme und Beine werden mit Zwei-Knochen-IK und fester Beugerichtung berechnet. Hand-/Fußziele, Beugerichtungen und Fußrichtungen werden im Weltraum überblendet (keine Sprünge, kein Umklappen).
+- **Bewegungen:** `js/data/moves.js` (alle 18 Übungen).
+- **Avatar:** `js/avatar.js` (three.js), Stil nach Referenzbild „2 · Sportlicher Avatar“: petrolfarbenes Shirt, navy Shorts, navy Laufschuhe mit weißer Sohle und petrolfarbenen Schnürsenkeln, kurze dunkle Haare, neutrales Gesicht.
+- **Automatische Prüfung:** `node scripts/audit-moves.mjs` – prüft bei 60 fps: Knochenlängen, Kontaktpunkte (Hände/Füße am Boden bzw. Kasten, Hände auf Oberschenkeln), Boden-Durchdringung, Gelenkwinkel (Überbeugung, falsche Beugerichtung des Knies), Sprünge zwischen Frames, Übergang Ende → Anfang, Hände/Knie im Rumpf. **Ergebnis: alle 18 Übungen bestanden.**
+
+## Ursachen der alten Fehler (v1.9.0, gemessen)
+
+| Problem | Beispiele |
+|---|---|
+| Hände/Füße erreichen Zielpunkt nicht (bis ~20 cm) | Skater-Sprung, Wandsitzen, Burpee, Hampelmann |
+| Körperteile unter dem Boden | Beckenheben, Burpee, Liegestütz, Unterarmstütz |
+| Sprünge bis 19 Einheiten/Frame | Burpee, Mountain Climber, Hampelmann |
+| Knochenlängen ändern sich (bis 5 %) | Seitstütz, Rumpfdrehung |
+| Ursache | flaches 2D-Modell, nachträglich in 3D „angehoben“, ohne Wirbelsäule, Gelenkgrenzen und Fußausrichtung |
+
+## Pro Übung: Quelle und geprüfte Punkte
+
+Geprüft wurden jeweils Ausgangsposition, Haltung (Rücken/Kopf/Arme/Beine), Bewegungsrichtung und -umfang, Endposition/Rückbewegung und häufige Fehler – soweit die Quelle sie beschreibt. **Demonstrationsvideos wurden pro Übung nicht angesehen** (nur Textbeschreibungen; das RenderFit-Video wurde früher nur für Ablauf und Stil gesichtet).
+
+| Übung | Quelle(n) | Umsetzung / Korrekturen |
+|---|---|---|
+| Kniebeugen | [ACE Bodyweight Squat](https://www.acefitness.org/resources/everyone/exercise-library/135/bodyweight-squat/) | Füße etwas breiter als hüftbreit, Zehen leicht aus; Hüfte zurück und runter; Oberschenkel ~parallel; Fersen bleiben am Boden; Knie über den Zehen; Arme nach vorne zum Ausbalancieren (ACE nennt Hände seitlich als Start). |
+| Ausfallschritte | [ACE Forward Lunge](https://www.acefitness.org/resources/everyone/exercise-library/94/forward-lunge/) | **Korrigiert:** echter Schritt nach vorne aus dem Stand (vorher statische Schrittstellung); vorderer Oberschenkel parallel, Schienbein leicht nach vorne; hinteres Knie Richtung Boden; Oberkörper aufrecht; Zurückdrücken mit dem vorderen Bein; abwechselnd. |
+| Liegestütze | [ACE Push-Up](https://www.acefitness.org/resources/everyone/exercise-library/41/push-up/) | Hände schulterbreit unter den Schultern, flach am Boden; Körper gerade; Brust bis knapp über den Boden; Ellbogen ~45° nach hinten-außen; ganz hochdrücken. |
+| Erhöhte Liegestütze | [NASM Incline Push-Up](https://www.nasm.org/resource-center/exercise-library/incline-push-up) | Hände auf Kasten, Körper gerade Linie; Brust bis kurz vor die Kante; Ellbogen ~45°. |
+| Crunches | [Healthline – Crunches](https://www.healthline.com/health/exercise-fitness/how-to-do-crunches) | **Korrigiert:** Arme vor der Brust gekreuzt (Healthline: Hände hinter dem Kopf belasten den Nacken); nur Schulterblätter heben, unterer Rücken bleibt am Boden. Mayo-Clinic-Seite war nicht abrufbar (403). |
+| Sit-ups | [StrengthLog – Sit-Up](https://www.strengthlog.com/?p=2313) | Knie ~90°, Füße am Boden, Hände vor der Brust; Oberkörper ganz nach vorne aufrollen, kontrolliert zurück. |
+| Unterarmstütz | [ACE Front Plank](https://www.acefitness.org/resources/everyone/exercise-library/32/front-plank/) | Ellbogen unter den Schultern, Unterarme am Boden, Beine gestreckt auf Zehen; gerade Linie; Kopf in Verlängerung der Wirbelsäule. |
+| Seitstütz | [ACE Side Plank](https://www.acefitness.org/resources/everyone/exercise-library/303/side-plank/) | Ellbogen unter der Schulter, Füße übereinander, gerade Linie Kopf–Fersen, oberer Arm zur Decke. ACE-Seite zeigt eine BOSU-Variante; die App zeigt die Bodenvariante. |
+| Wandsitzen | [Physitrack – Wall sit](https://www.physitrack.com/exercise-library/how-to-perform-the-wall-sit-exercise) | Rücken und Gesäß an der Wand, Hüfte und Knie 90°, Knie über den Sprunggelenken, Füße schulterbreit, Zehen leicht aus. Armhaltung nicht beschrieben → Hände auf den Oberschenkeln. |
+| Wadenheben | [ACE Standing Calf Raises – Wall](https://www.acefitness.org/resources/everyone/exercise-library/73/standing-calf-raises-wall/) | Knie gestreckt, Fersen heben, kurz halten, langsam senken. ACE nutzt Hände an der Wand; App zeigt freistehend. |
+| Hampelmann | [NASM Jumping Jacks](https://www.nasm.org/resource-center/exercise-library/jumping-jacks) | Füße zusammen, Arme seitlich → Sprung, Beine auseinander, Arme über den Kopf, weich landen → zurück. |
+| Burpees | [ACE Burpee](https://www.acefitness.org/resources/everyone/exercise-library/306/burpee/) | **Unsicherheit:** ACE beschreibt nur eine BOSU-Variante. Die App zeigt die übliche Standardform (Stand → Hocke mit Händen am Boden → Füße nach hinten in den Stütz → zurück → Strecksprung). Dafür keine geprüfte Primärquelle. |
+| Mountain Climber | [Healthline (Abschnitt Mountain Climber)](https://www.healthline.com/health/exercise-fitness/how-to-do-crunches), [ACE 10-Minuten-Core-Workout](https://www.acefitness.org/resources/everyone/blog/5602/10-minute-core-workout/) | **Korrigiert:** Hüfte höher (Rumpf fest, etwa auf Schulterhöhe), Knie wird unter dem Körper Richtung Brust gezogen (vorher Knie durch den Boden), Arme bleiben still. NASM-Seite war nicht abrufbar (404). |
+| Beckenheben | [ACE Glute Bridge](https://www.acefitness.org/resources/everyone/exercise-library/66/glute-bridge/) | Rückenlage, Knie gebeugt, Füße hüftbreit; Hüfte heben bis gerade Linie Schultern–Knie (nachgerechnet); kein Hohlkreuz; langsam senken. ACE-Seite nutzt einen Ball; App zeigt Bodenvariante. |
+| Superman | [ACE Supermans](https://www.acefitness.org/resources/everyone/exercise-library/9/supermans/) | **Korrigiert:** Kopf bleibt in Verlängerung der Wirbelsäule (vorher angehoben); Arme und Beine nur wenige cm heben; kein starkes Hohlkreuz. |
+| Kniehebelauf | [ACE 15-Minuten-Cardio](https://www.acefitness.org/resources/pros/expert-articles/5744/15-minute-cardio-workout-using-nontraditional-equipment/) | Auf der Stelle laufen, Knie bis Hüfthöhe, Arme gegengleich. NASM-Seite nicht abrufbar (404); nur kurze Beschreibung verfügbar. |
+| Skater-Sprünge | [Physitrack – Lateral bounds/Skater Jumps](https://us.physitrack.com/home-exercise-video/skate-jumps) | Hüfte gebeugt, Knie leicht gebeugt; seitlich von einem Bein abspringen, weich auf dem anderen landen; freies Bein kreuzt hinten; Arme schwingen mit. |
+| Rumpfdrehung im Stand | [Physitrack – Standing twisting](https://www.physitrack.com/exercise-library/how-to-perform-the-standing-twisting-exercise) | Füße hüftbreit, Knie leicht gebeugt, Rücken gerade, Hüfte bleibt nach vorne, Oberkörper und Kopf drehen mit. **Variante:** Physitrack schwingt einen Arm vor und einen zurück; die App zeigt (wie im Video/der App-Beschreibung) beide Arme nach vorne gestreckt. |
+
+## Offene Punkte / Unsicherheiten
+
+- Burpee: Standardform ohne geprüfte Primärquelle (ACE nur BOSU-Variante).
+- Kniehebelauf, Mountain Climber: nur kurze Beschreibungen verfügbar (NASM-Seiten 404).
+- Mehrere ACE-Seiten beschreiben Varianten mit Geräten (BOSU, Ball, Wand) – die App zeigt die Bodenvariante ohne Geräte.
+- Demonstrationsvideos wurden pro Übung nicht angesehen.
+- Der Avatar ist ein in Echtzeit gerenderter, vereinfachter 3D-Körper – nicht fotorealistisch wie das Referenzbild.
