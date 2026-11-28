@@ -5,7 +5,7 @@ import { askPermission, notificationsSupported, nextReminder, buildICS, MESSAGE 
 import { refresh } from '../router.js';
 import { resetProgression } from '../logic/progression.js';
 
-export const VERSION = '2.0.0';
+export const VERSION = '2.1.0';
 
 export function render({ page }) {
   const fn = { language, reminders, appearance, data, about }[page];

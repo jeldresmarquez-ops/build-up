@@ -479,3 +479,21 @@ a.card.row-flex, button.card.row-flex, a.card.between, button.card.between { dis
   .fb-list .row-sub { display: none !important; }
   .fb-list .fb-emoji { width: 32px; height: 32px; font-size: 17px; }
 }
+
+/* v2.1 – original YouTube demonstrations (js/clip.js) */
+.clip { position: absolute; inset: 0; background: #000; overflow: hidden; }
+.clip-player, .clip iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
+.clip::before { content: ''; position: absolute; inset: 0; background: radial-gradient(60% 60% at 50% 50%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 70%); animation: pulse 3.2s ease-in-out infinite; }
+.clip.playing::before { display: none; }
+.clip-src { position: absolute; right: 8px; bottom: 8px; z-index: 2; font-size: 10px; font-weight: 600; letter-spacing: .04em; color: #fff; background: rgba(0,0,0,.55); padding: 4px 8px; border-radius: 999px; text-decoration: none; }
+.media.has-clip { aspect-ratio: 16 / 9; background: #000; }
+.session-fig, .sheet-fig { position: relative; overflow: hidden; }
+.session-fig .clip, .sheet-fig .clip { border-radius: inherit; }
+.session-fig:has(.clip) { aspect-ratio: 16 / 9; height: auto; max-height: 190px; max-width: 338px; }
+.sheet-fig:has(.clip) { aspect-ratio: 16 / 9; height: auto; max-width: 300px; }
+@media (max-height: 760px) { .session-fig:has(.clip) { max-height: 140px; max-width: 249px; } }
+@media (max-height: 640px) { .session-fig:has(.clip) { max-height: 112px; max-width: 199px; } }
+.seg-toggle { display: flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; width: fit-content; margin: -6px auto 0; }
+.seg-toggle button { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 13px; font-weight: 600; padding: 7px 14px; border-radius: 999px; cursor: pointer; }
+.seg-toggle button.on { background: var(--text); color: var(--bg); }
+.session-fig .clip-src, .sheet-fig .clip-src { font-size: 9px; padding: 3px 7px; right: 6px; bottom: 6px; }

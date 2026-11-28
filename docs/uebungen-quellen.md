@@ -1,6 +1,29 @@
 # BUILD UP – Übungsprüfung und Quellen
 
-Stand: 28.11.2026 · App-Version 2.0.0
+Stand: 28.11.2026 · App-Version 2.1.0
+
+## Original-Videos (seit 2.1.0)
+
+13 Übungen zeigen den passenden Abschnitt aus den Original-YouTube-Videos. Die Videos werden **eingebettet** (über YouTube abgespielt, Host youtube-nocookie), nicht kopiert; ein Hinweis „YouTube · Kanal“ verlinkt das Original. Daten: `js/data/clips.js`, Player: `js/clip.js` (stumm, Endlosschleife des Abschnitts). Ohne Internet oder bei Fehlern erscheint automatisch der 3D-Avatar. Auf der Übungsseite kann man zwischen „Original-Video“ und „3D-Avatar“ wechseln.
+
+| Übung | Video | Abschnitt |
+|---|---|---|
+| Kniebeugen | RenderFit dj5ddZWIYPA | 0:02–0:41 |
+| Liegestütze | RenderFit | 1:08–1:36 |
+| Ausfallschritte | RenderFit | 2:12–2:40 |
+| Rumpfdrehung im Stand | RenderFit | 3:52–4:30 |
+| Crunches | RenderFit | 4:57–5:25 |
+| Unterarmstütz | RenderFit | 6:01–6:29 |
+| Kniehebelauf | RenderFit | 6:47–7:15 |
+| Hampelmann | Muscle Built W-Ku6viqTtg | 0:07–0:50 |
+| Skater-Sprünge | Muscle Built (Skater hops) | 3:10–3:53 |
+| Beckenheben | Muscle Built | 6:31–7:14 |
+| Wandsitzen | Muscle Built | 8:33–9:16 |
+| Mountain Climber | Muscle Built | 16:16–16:59 |
+| Burpees | Muscle Built | 19:19–20:02 |
+
+Ohne Video (in keinem der beiden Videos enthalten, daher 3D-Avatar): Erhöhte Liegestütze, Sit-ups, Seitstütz, Wadenheben, Superman.
+Zeiten wurden aus den Bildern der lokalen Videodateien anhand der eingeblendeten Übungs-Timer bestimmt und in der App geprüft.
 
 ## Technische Grundlage
 

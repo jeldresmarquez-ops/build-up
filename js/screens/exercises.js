@@ -5,7 +5,8 @@ import { EXERCISES, EX, AREAS, DIFFICULTY } from '../data/exercises.js';
 import { EXPERIENCE } from '../data/options.js';
 import { records, unit } from '../logic/stats.js';
 import { refresh } from '../router.js';
-import { figureSvg, animateFigures } from '../figure.js';
+import { figureSvg, animateFigures, usesVideo, figMode, setFigMode } from '../figure.js';
+import { hasClip } from '../clip.js';
 import { bonusFor } from '../logic/progression.js';
 
 let filter = 'all';
@@ -61,7 +62,10 @@ function media(e) {
     return `<div class="media"><video src="${esc(e.video)}" autoplay muted loop playsinline preload="metadata"
       onerror="this.parentElement.innerHTML='<div class=media-ph><b>${L('Video unavailable', 'Video nicht verfügbar')}</b></div>'"></video></div>`;
   }
-  return `<div class="media">${figureSvg(e.id)}<span class="media-tag">${L('Animation', 'Animation')}</span></div>`;
+  const video = usesVideo(e.id);
+  const toggle = hasClip(e.id) ? `<div class="seg-toggle" role="group">${[['video', L('Original video', 'Original-Video')], ['3d', L('3D avatar', '3D-Avatar')]]
+    .map(([m, t]) => `<button data-figmode="${m}" class="${figMode() === m ? 'on' : ''}">${t}</button>`).join('')}</div>` : '';
+  return `<div class="media${video ? ' has-clip' : ''}">${figureSvg(e.id)}${video ? '' : `<span class="media-tag">${L('Animation', 'Animation')}</span>`}</div>${toggle}`;
 }
 
 export function detail({ id }) {
@@ -91,6 +95,7 @@ export function detail({ id }) {
       <div><p class="eyebrow">${L('Safety tips', 'Sicherheitstipps')}</p><ul class="bullets safe mt-sm">${e.safety.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`,
     mount(view) {
       animateFigures(view);
+      view.querySelectorAll('[data-figmode]').forEach(b => b.addEventListener('click', () => { setFigMode(b.dataset.figmode); refresh(); }));
       view.querySelector('[data-fav]').addEventListener('click', () => {
         db.favExercises = fav ? db.favExercises.filter(x => x !== e.id) : [...db.favExercises, e.id];
         save(); refresh();

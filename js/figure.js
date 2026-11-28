@@ -2,6 +2,7 @@
 // Falls back to the flat 2D figure when WebGL is not available.
 import { MOVES } from './data/moves.js';
 import * as Flat from './figure2d.js';
+import { hasClip, clipHtml, mountClip } from './clip.js';
 
 let THREE = null, Avatar = null, loading = null;
 const webgl = (() => {
@@ -10,13 +11,34 @@ const webgl = (() => {
 const load = () => (loading = loading || Promise.all([import('../vendor/three.module.min.js'), import('./avatar.js')])
   .then(([t, a]) => { THREE = t; Avatar = a; }));
 
-export function figureSvg(exId) {
+// "video" = original YouTube demonstration where available, "3d" = own avatar
+export function figMode() {
+  try { return localStorage.getItem('buildup.figmode') === '3d' ? '3d' : 'video'; } catch { return 'video'; }
+}
+export function setFigMode(m) {
+  try { localStorage.setItem('buildup.figmode', m); } catch { /* private mode */ }
+}
+export const usesVideo = exId => hasClip(exId) && figMode() === 'video' && navigator.onLine !== false;
+
+export function figureSvg(exId, { avatar = false } = {}) {
+  if (!avatar && usesVideo(exId)) return clipHtml(exId);
   if (!MOVES[exId]) return '';
   if (!webgl) return Flat.figureSvg(exId);
   return `<div class="fig3d" data-fig3d="${exId}"></div>`;
 }
 
 export function animateFigures(root) {
+  root.querySelectorAll('[data-clip]').forEach(el => {
+    if (el.__running) return;
+    el.__running = true;
+    mountClip(el, () => {
+      if (!el.isConnected) return;
+      const host = el.parentElement;
+      el.outerHTML = figureSvg(el.dataset.clip, { avatar: true });
+      host?.classList.remove('has-clip');
+      animateFigures(host || root);
+    });
+  });
   if (!webgl) return Flat.animateFigures(root);
   const els = [...root.querySelectorAll('[data-fig3d]')].filter(el => !el.__running);
   if (!els.length) return;
