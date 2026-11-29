@@ -1,10 +1,10 @@
 # BUILD UP – Übungsprüfung und Quellen
 
-Stand: 28.11.2026 · App-Version 2.1.0
+Stand: 29.11.2026 · App-Version 2.3.0
 
 ## Original-Videos (seit 2.1.0)
 
-13 Übungen zeigen den passenden Abschnitt aus den Original-YouTube-Videos. Die Videos werden **eingebettet** (über YouTube abgespielt, Host youtube-nocookie), nicht kopiert; ein Hinweis „YouTube · Kanal“ verlinkt das Original. Daten: `js/data/clips.js`, Player: `js/clip.js` (stumm, Endlosschleife des Abschnitts). Ohne Internet oder bei Fehlern erscheint automatisch der 3D-Avatar. Auf der Übungsseite kann man zwischen „Original-Video“ und „3D-Avatar“ wechseln.
+Alle 18 Übungen zeigen den passenden Abschnitt aus den Original-YouTube-Videos. Die Videos werden **eingebettet** (über YouTube abgespielt, Host youtube-nocookie), nicht kopiert; ein Hinweis „YouTube · Kanal“ verlinkt das Original. Daten: `js/data/clips.js`, Player: `js/clip.js` (stumm, Endlosschleife des Abschnitts). Ohne Internet oder bei Fehlern erscheint automatisch der 3D-Avatar. Auf der Übungsseite kann man zwischen „Original-Video“ und „3D-Avatar“ wechseln.
 
 | Übung | Video | Abschnitt |
 |---|---|---|
@@ -21,9 +21,13 @@ Stand: 28.11.2026 · App-Version 2.1.0
 | Wandsitzen | Muscle Built | 8:33–9:16 |
 | Mountain Climber | Muscle Built | 16:16–16:59 |
 | Burpees | Muscle Built | 19:19–20:02 |
+| Wadenheben | Muscle Built q5VTW62eLok | 8:35–9:18 |
+| Erhöhte Liegestütze | Muscle Built q5VTW62eLok (Hände auf Stuhl) | 10:55–11:38 |
+| Superman | Muscle Built q5VTW62eLok („Superman Hold“, gehaltene Variante) | 15:00–15:43 |
+| Sit-ups | Muscle Built 3TGVqK9I2xc | 23:43–24:26 |
+| Seitstütz | Muscle Built Lj9sXMNSOhk (eine Seite) | 5:32–6:15 |
 
-Ohne Video (in keinem der beiden Videos enthalten, daher 3D-Avatar): Erhöhte Liegestütze, Sit-ups, Seitstütz, Wadenheben, Superman.
-Zeiten wurden aus den Bildern der lokalen Videodateien anhand der eingeblendeten Übungs-Timer bestimmt und in der App geprüft.
+Zeiten der ersten 13 Übungen: aus den lokalen Videodateien (Fitness1/Fitness2) anhand der eingeblendeten Übungs-Timer. Zeiten der letzten 5: aus den YouTube-Vorschaubildern (alle 5–10 s) und den eingeblendeten Timern berechnet. Alle 18 in der App angesehen und geprüft (v2.3.0).
 
 ## Technische Grundlage
 

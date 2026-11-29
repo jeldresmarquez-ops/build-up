@@ -1,9 +1,13 @@
 // Original exercise demonstrations embedded from YouTube (not copied – played from YouTube itself).
 // s / e = start and end second of the exercise in the video; the player loops this part.
-// Times were measured frame by frame from the on-screen exercise timers (round 1 of each video).
+// Times were measured from the on-screen exercise timers (local video files for the first two videos,
+// YouTube preview frames for the others).
 export const SOURCES = {
   renderfit: { id: 'dj5ddZWIYPA', channel: 'RenderFit', title: 'Start Your Day with This 20-Minute Full Body Workout' },
   musclebuilt: { id: 'W-Ku6viqTtg', channel: 'Muscle Built', title: 'Start your Day with 20 Minute Full Body Workout – No Equipment' },
+  musclebuilt2: { id: 'q5VTW62eLok', channel: 'Muscle Built', title: 'Start your Day with This 20 Min Full Body Workout routine' },
+  musclebuiltcore: { id: '3TGVqK9I2xc', channel: 'Muscle Built', title: '20 Minute Core Workout' },
+  musclebuiltdeep: { id: 'Lj9sXMNSOhk', channel: 'Muscle Built', title: 'Deep Core Exercises Most People Skip' },
 };
 
 export const CLIPS = {
@@ -20,4 +24,9 @@ export const CLIPS = {
   'wall-sit':         { src: 'musclebuilt', s: 513, e: 556 },
   'mountain-climber': { src: 'musclebuilt', s: 976, e: 1019 },
   burpee:             { src: 'musclebuilt', s: 1159, e: 1202 },
+  'calf-raise':       { src: 'musclebuilt2', s: 515, e: 558 },
+  'incline-pushup':   { src: 'musclebuilt2', s: 655, e: 698 },
+  superman:           { src: 'musclebuilt2', s: 900, e: 943 },   // shown as "Superman Hold"
+  situp:              { src: 'musclebuiltcore', s: 1423, e: 1466 },
+  'side-plank':       { src: 'musclebuiltdeep', s: 332, e: 375 },  // one side
 };
