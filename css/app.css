@@ -561,3 +561,27 @@ html[data-theme="light"] .media, html[data-theme="light"] .session-fig, html[dat
 .cal-day.missed { opacity: .45; border-style: dashed; }
 .cal-day.future { opacity: .7; }
 @media (max-width: 340px) { .cal { gap: 4px; } .cal-n { font-size: 16px; } .cal-t { font-size: 9px; } }
+
+/* v2.4 – water counter */
+.water-ic { color: #3BA7FF; }
+.water-btn { width: 40px; height: 40px; border-radius: 50%; background: var(--card2); border: 1px solid var(--line); display: grid; place-items: center; flex: none; color: var(--text); }
+.water-btn.primary { background: #2E90FA; border-color: #2E90FA; color: #fff; }
+.water-btn:active { transform: scale(.92); }
+.water-btn[disabled] { opacity: .35; }
+.water-card .row-flex { gap: 10px; }
+.glasses { display: flex; gap: 5px; margin-top: 12px; }
+.glasses i { flex: 1; max-width: 26px; height: 8px; border-radius: 4px; background: var(--line2); transition: background .25s; }
+.glasses i.on { background: #3BA7FF; }
+.water-card.is-done { border-color: #3BA7FF; }
+.water-hero { padding-top: 6px; display: flex; flex-direction: column; align-items: center; }
+.water-hero .ring-fg { stroke: #3BA7FF; }
+.wh-n { font-size: 56px; line-height: 1; font-weight: 700; }
+.wh-n small { font-size: 26px; color: var(--dim); }
+.water-actions { display: flex; gap: 10px; align-items: stretch; }
+.water-actions .btn-ghost { width: 64px; flex: none; }
+.water-chart { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-top: 14px; }
+.wc-col { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11px; color: var(--dim); font-weight: 600; }
+.wc-bar { position: relative; width: 100%; max-width: 30px; height: 110px; background: var(--card2); border-radius: 8px; overflow: hidden; }
+.wc-bar i { position: absolute; left: 0; right: 0; bottom: 0; background: color-mix(in srgb, #3BA7FF 55%, transparent); border-radius: 8px 8px 0 0; }
+.wc-bar i.full, .wc-bar i.cur { background: #3BA7FF; }
+.wc-bar b { position: absolute; left: 0; right: 0; height: 0; border-top: 2px dashed var(--muted); opacity: .6; }

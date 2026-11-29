@@ -16,7 +16,9 @@ import * as profile from './screens/profile.js';
 import * as settings from './screens/settings.js';
 import * as sick from './screens/sick.js';
 import * as challenge from './screens/challenge.js';
+import * as water from './screens/water.js';
 import { startLoop } from './logic/reminders.js';
+import { startWaterLoop } from './logic/water.js';
 
 const routes = [
   ['home', home.render, 'home'],
@@ -26,6 +28,7 @@ const routes = [
   ['session', session.render, null],
   ['sick', sick.render, 'workout'],
   ['challenge', challenge.render, 'workout'],
+  ['water', water.render, 'home'],
   ['progress', progress.render, 'workout'],
   ['history', progress.history, 'workout'],
   ['exercises', exercises.list, 'exercises'],
@@ -104,6 +107,7 @@ function startShell() {
   window.addEventListener('hashchange', () => render());
   render();
   startLoop();
+  startWaterLoop();
 }
 
 // Android / Chrome: keep the install prompt so the Profile page can offer one-tap install.

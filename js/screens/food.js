@@ -3,6 +3,7 @@ import { esc, icon, backBar, sheet, toast, confirmDialog } from '../ui.js';
 import { L } from '../i18n.js';
 import * as F from '../logic/food.js';
 import { go, refresh } from '../router.js';
+import { waterCard } from './water.js';
 
 let lastQuery = '';
 let lastResults = null;
@@ -41,6 +42,7 @@ export function render() {
     <button class="card scan-card" data-scan>
       <div class="row-icon">${icon('scan')}</div>
       <div class="grow"><p class="h3">${L('Scan a barcode', 'Barcode scannen')}</p><p class="muted small">${L('Use your camera to look up a product.', 'Mit der Kamera ein Produkt nachschlagen.')}</p></div>${icon('right', 'chev')}</button>
+    ${waterCard()}
     <form class="row-flex" id="food-search" autocomplete="off">
       <label class="search grow">${icon('search')}<input class="input" name="q" type="search" placeholder="${L('Search a product manually', 'Produkt manuell suchen')}" value="${esc(lastQuery)}" enterkeyhint="search"></label>
     </form>

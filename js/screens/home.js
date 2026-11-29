@@ -11,6 +11,7 @@ import { startSession } from '../logic/session.js';
 import { go, refresh } from '../router.js';
 import { confirmEndSick } from './sick.js';
 import { challengeRow, confirmEndChallenge } from './challenge.js';
+import { waterCard } from './water.js';
 
 function todayCard() {
   if (db.session) {
@@ -85,6 +86,7 @@ export function render() {
       <h1 class="greet mt-sm">${esc(greeting(p.name))}</h1></div>
     ${due && due > new Date() ? `<a class="callout" href="#/settings/reminders">${icon('bell')}<span>${L('Training today at <b>{t}</b>. Time to work on yourself.', 'Heute Training um <b>{t}</b>. Zeit, an dir zu arbeiten.', { t: due.toTimeString().slice(0, 5) })}</span></a>` : ''}
     ${todayCard()}
+    ${waterCard()}
     ${sickRow()}
     ${challengeRow()}
     <div class="grid2">
