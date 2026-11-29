@@ -1,5 +1,5 @@
 import { db } from '../store.js';
-import { esc, icon, backBar, ring, fmtMin, fmtDate, relDay, confirmDialog } from '../ui.js';
+import { esc, icon, emo, backBar, ring, fmtMin, fmtDate, relDay, confirmDialog } from '../ui.js';
 import { L } from '../i18n.js';
 import { nameOf } from '../logic/plan.js';
 import * as St from '../logic/stats.js';
@@ -43,8 +43,8 @@ export function render() {
 
   if (!t.sessions) {
     return {
-      html: `${backBar('#/workout', L('Progress', 'Fortschritt'))}
-        <div class="card empty mt">${icon('chart')}<b>${L('Your progress starts with one workout', 'Dein Fortschritt beginnt mit einem Training')}</b>${L('Complete a session and your consistency, records and weekly activity appear here.', 'Schließe ein Training ab, dann erscheinen hier Beständigkeit, Rekorde und Wochenaktivität.')}</div>
+      html: `<h1 class="h1">${L('Progress', 'Fortschritt')}</h1>
+        <div class="card empty mt">${icon('chart')}<b>${L('Your progress starts with one workout', 'Dein Fortschritt beginnt mit einem Training')} ${emo('🌱')}</b>${L('Complete a session and your consistency, records and weekly activity appear here.', 'Schließe ein Training ab, dann erscheinen hier Beständigkeit, Rekorde und Wochenaktivität.')}</div>
         <a class="btn btn-primary btn-block" href="#/workout">${L('Choose a workout', 'Training auswählen')}</a>`,
     };
   }
@@ -54,7 +54,7 @@ export function render() {
     : L('Every session counts. Start with the next one.', 'Jedes Training zählt. Fang mit dem nächsten an.');
 
   return {
-    html: `${backBar('#/workout', L('Progress', 'Fortschritt'))}
+    html: `<h1 class="h1">${L('Progress', 'Fortschritt')}</h1>
       <div class="stat-row">
         <div class="stat"><div class="num">${t.sessions}</div><div class="tiny">${L('Workouts', 'Trainings')}</div></div>
         <div class="stat"><div class="num">${Math.round(t.seconds / 60)}</div><div class="tiny">${L('Minutes', 'Minuten')}</div></div>
@@ -93,7 +93,7 @@ export function render() {
 export function history() {
   const list = [...db.history].reverse();
   if (!list.length) {
-    return { html: `${backBar('#/workout', L('History', 'Verlauf'))}<div class="card empty mt">${icon('history')}<b>${L('No workouts yet', 'Noch keine Trainings')}</b>${L('Your completed sessions will appear here.', 'Deine abgeschlossenen Trainings erscheinen hier.')}</div>
+    return { html: `${backBar('#/progress', L('History', 'Verlauf'))}<div class="card empty mt">${icon('history')}<b>${L('No workouts yet', 'Noch keine Trainings')} ${emo('📭')}</b>${L('Your completed sessions will appear here.', 'Deine abgeschlossenen Trainings erscheinen hier.')}</div>
       <a class="btn btn-primary btn-block" href="#/workout">${L('Start training', 'Training starten')}</a>` };
   }
   const groups = {};
@@ -102,7 +102,7 @@ export function history() {
     (groups[k] = groups[k] || []).push(h);
   }
   return {
-    html: `${backBar('#/workout', L('History', 'Verlauf'))}
+    html: `${backBar('#/progress', L('History', 'Verlauf'))}
       ${Object.entries(groups).map(([m, hs]) => `<div><p class="eyebrow">${m}</p><div class="card list-card mt-sm">${hs.map(h => `
         <details class="row" style="display:block">
           <summary class="row-flex" style="list-style:none;cursor:pointer">

@@ -45,8 +45,7 @@ export function render() {
         ${menu('#/water', 'drop', L('Water', 'Wasser'), L('Daily goal and reminder', 'Tagesziel und Erinnerung'))}
         ${menu('#/challenge', 'flame', L('30-day challenge', '30-Tage-Challenge'), L('A little more every day', 'Jeden Tag ein bisschen mehr'))}
         ${menu('#/sick', 'shield', L('Sick mode', 'Krank-Modus'), L('Easy plan when you are sick', 'Einfacher Plan, wenn du krank bist'))}
-        ${menu('#/progress', 'chart', L('Progress', 'Fortschritt'))}
-        ${menu('#/history', 'history', L('Workout history', 'Trainingsverlauf'))}
+        ${menu('#/exercises', 'exercises', L('Exercises', 'Übungen'), L('{n} exercises with video', '{n} Übungen mit Video', { n: Object.keys(EX).length }))}
       </div>
       <div><p class="eyebrow" style="margin:6px 0 10px">${L('Settings', 'Einstellungen')}</p>
       <div class="card list-card">
@@ -139,7 +138,7 @@ export function edit() {
         db.planDays = days;
         if (remindersFollowPlan) db.reminders.days = [...days];
         save();
-        toast(L('Profile saved.', 'Profil gespeichert.'));
+        toast(L('Profile saved. ✅', 'Profil gespeichert. ✅'));
         go('profile');
       });
     },

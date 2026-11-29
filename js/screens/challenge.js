@@ -42,7 +42,7 @@ function choose() {
         <span class="row-sub" style="display:block">${L('Day 1', 'Tag 1')}: ${amount(id, p.base)} → ${L('Day 30', 'Tag 30')}: ${amount(id, targetOn(p, DAYS_TOTAL))}</span></span>
       <span class="opt-check">${icon('check')}</span></button>`;
   };
-  return `${backBar('#/workout', L('30-day challenge', '30-Tage-Challenge'))}
+  return `${backBar('#/workout', L('30-day challenge', '30-Tage-Challenge'), '', '🔥')}
     <div><h1 class="h1">${L('30-day challenge', '30-Tage-Challenge')}</h1>
       <p class="muted mt-sm">${L('One exercise every day – and every day a little more. Tick off each day in the calendar.', 'Jeden Tag eine Übung – und jeden Tag ein bisschen mehr. Hak jeden Tag im Kalender ab.')}</p></div>
     <div><p class="eyebrow">${L('Choose your challenge', 'Wähle deine Challenge')}</p>
@@ -90,7 +90,7 @@ function running(c) {
           : `<button class="btn btn-primary btn-block btn-xl mt" data-day="${today}">${icon('check', 'ic-sm')} ${L('Done today', 'Heute geschafft')}</button>`}
     </div>`;
   }
-  return `${backBar('#/workout', L('30-day challenge', '30-Tage-Challenge'), `<button class="link-btn" data-end>${L('Cancel', 'Abbrechen')}</button>`)}
+  return `${backBar('#/workout', L('30-day challenge', '30-Tage-Challenge'), `<button class="link-btn" data-end>${L('Cancel', 'Abbrechen')}</button>`, '🔥')}
     <div><p class="eyebrow" style="color:var(--accent)">${over ? L('Your result', 'Dein Ergebnis') : L('Day {n} of 30', 'Tag {n} von 30', { n: today })}</p>
       <h1 class="h1 mt-sm">${L('30 days', '30 Tage')} ${e.name}</h1></div>
     ${main}
@@ -121,7 +121,7 @@ export function render() {
             const n = timer.n;
             stopTimer(); beep(2);
             if (active() && !doneOn(active(), n)) toggle(n);
-            toast(L('Done! Day ticked off.', 'Geschafft! Tag abgehakt.'));
+            toast(L('Done! Day ticked off. 🔥', 'Geschafft! Tag abgehakt. 🔥'));
             refresh();
           }
         }, 250);
@@ -132,13 +132,13 @@ export function render() {
         if (b.dataset.pick) { choice = b.dataset.pick; refresh(); return; }
         if (b.matches('[data-start]') && choice) {
           start(choice); choice = null;
-          toast(L('Challenge started. Day 1 – let’s go!', 'Challenge gestartet. Tag 1 – los geht’s!'));
+          toast(L('Challenge started. Day 1 – let’s go! 💪', 'Challenge gestartet. Tag 1 – los geht’s! 💪'));
           refresh(); return;
         }
         if (b.dataset.day) {
           const cur = active(), n = Number(b.dataset.day), was = doneOn(cur, n);
           toggle(n);
-          if (!was) { beep(1); toast(L('Day {n} ticked off. Strong!', 'Tag {n} abgehakt. Stark!', { n })); }
+          if (!was) { beep(1); toast(L('Day {n} ticked off. Strong! 🔥', 'Tag {n} abgehakt. Stark! 🔥', { n })); }
           refresh(); return;
         }
         if (b.matches('[data-timer]')) {

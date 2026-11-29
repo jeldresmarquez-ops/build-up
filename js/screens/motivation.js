@@ -1,5 +1,5 @@
 import { db } from '../store.js';
-import { esc, icon, backBar, toast, confirmDialog } from '../ui.js';
+import { esc, icon, emo, backBar, toast, confirmDialog } from '../ui.js';
 import { L, lang } from '../i18n.js';
 import { allQuotes, dailyQuote, addQuote, removeQuote, toggleFav } from '../logic/quotes.js';
 import { MESSAGES } from '../data/quotes.js';
@@ -41,7 +41,7 @@ export function render() {
       <button class="grow" style="text-align:left" data-show="${x.id}"><p style="${x.id === q.id ? 'font-weight:600' : ''}">${esc(x.text)}</p></button>
       <button class="icon-btn" style="width:34px;height:34px" data-fav="${x.id}" aria-label="${favLbl}">${icon(db.favQuotes.includes(x.id) ? 'heartFill' : 'heart')}</button>
       ${x.custom ? `<button class="icon-btn" style="width:34px;height:34px" data-rm="${x.id}" aria-label="${L('Delete', 'Löschen')}">${icon('trash')}</button>` : ''}</div>`).join('')}</div>`
-    : `<div class="card empty">${icon('heart')}<b>${L('No favourites yet', 'Noch keine Favoriten')}</b>${L('Tap the heart on a quote to save it.', 'Tippe bei einem Zitat auf das Herz, um es zu speichern.')}</div>`;
+    : `<div class="card empty">${icon('heart')}<b>${L('No favourites yet', 'Noch keine Favoriten')} ${emo('💬')}</b>${L('Tap the heart on a quote to save it.', 'Tippe bei einem Zitat auf das Herz, um es zu speichern.')}</div>`;
 
   return {
     html: `${backBar('#/profile', L('Motivation', 'Motivation'))}

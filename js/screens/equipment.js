@@ -84,7 +84,7 @@ export function render() {
   const eq = db.equipment;
   const unlocked = Gr.gearExercises();
   return {
-    html: `${backBar('#/workout', L('My equipment', 'Meine Ausrüstung'))}
+    html: `${backBar('#/workout', L('My equipment', 'Meine Ausrüstung'), '', '🏋️')}
       <div><h1 class="h1">${L('My equipment', 'Meine Ausrüstung')}</h1>
         <p class="muted mt-sm">${L('Photograph what you have for sport – weights, cones, a ball … BUILD UP then builds your workouts with it.', 'Fotografiere, was du für Sport hast – Gewichte, Hütchen, einen Ball … BUILD UP baut dann deine Trainings damit.')}</p></div>
       <label class="btn btn-primary btn-block btn-xl" style="cursor:pointer">${icon('scan', 'ic-sm')} ${L('Take a photo', 'Foto machen')}

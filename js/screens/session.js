@@ -1,5 +1,5 @@
 import { db } from '../store.js';
-import { esc, icon, fmtDur, fmtMin, sheet, confirmDialog } from '../ui.js';
+import { esc, icon, emo, fmtDur, fmtMin, sheet, confirmDialog } from '../ui.js';
 import { L } from '../i18n.js';
 import { nameOf } from '../logic/plan.js';
 import { EX } from '../data/exercises.js';
@@ -266,7 +266,7 @@ export function summary({ id }) {
   const msg = msgs[db.history.length % msgs.length];
   return {
     html: `<div class="center mt-lg"><div class="check-badge">${icon('check')}</div>
-        <p class="eyebrow mt">${L('Workout complete', 'Training geschafft')}</p><h1 class="h1 mt-sm">${esc(nameOf(e))}</h1>
+        <p class="eyebrow mt">${L('Workout complete', 'Training geschafft')} ${emo('🎉')}</p><h1 class="h1 mt-sm">${esc(nameOf(e))}</h1>
         <p class="muted mt-sm">${esc(msg)}</p></div>
       <div class="stat-row">
         <div class="stat"><div class="num">${Math.round(e.dur / 60)}<span class="small muted"> min</span></div><div class="tiny">${L('Duration', 'Dauer')}</div></div>

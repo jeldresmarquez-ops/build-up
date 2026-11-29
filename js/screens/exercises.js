@@ -1,5 +1,5 @@
 import { db, save } from '../store.js';
-import { esc, icon, backBar } from '../ui.js';
+import { esc, icon, emo, backBar } from '../ui.js';
 import { L } from '../i18n.js';
 import { EXERCISES, EX, AREAS, DIFFICULTY } from '../data/exercises.js';
 import { EXPERIENCE } from '../data/options.js';
@@ -25,7 +25,7 @@ function listHtml() {
   const list = EXERCISES.filter(matches);
   if (!list.length) {
     const favEmpty = filter === 'fav' && !term;
-    return `<div class="empty">${icon('search')}<b>${favEmpty ? L('No favourites yet', 'Noch keine Favoriten') : L('No exercises found', 'Keine Übungen gefunden')}</b>
+    return `<div class="empty">${icon('search')}<b>${favEmpty ? L('No favourites yet', 'Noch keine Favoriten') + ' ' + emo('🤍') : L('No exercises found', 'Keine Übungen gefunden') + ' ' + emo('🔍')}</b>
       ${favEmpty ? L('Tap the heart on any exercise to save it here.', 'Tippe bei einer Übung auf das Herz, um sie hier zu speichern.') : L('Try a different search.', 'Versuche einen anderen Suchbegriff.')}</div>`;
   }
   return `<div class="card list-card">${list.map(e => `<a class="row" href="#/exercises/${e.id}">
@@ -38,7 +38,7 @@ function listHtml() {
 export function list() {
   const chips = [['all', L('All', 'Alle')], ...Object.entries(AREAS), ['fav', L('Favourites', 'Favoriten')]];
   return {
-    html: `<h1 class="h1">${L('Exercises', 'Übungen')}</h1>
+    html: `${backBar('#/profile', '')}<h1 class="h1">${L('Exercises', 'Übungen')}</h1>
       <label class="search">${icon('search')}<input class="input" type="search" id="ex-q" placeholder="${L('Search exercise or muscle', 'Übung oder Muskel suchen')}" value="${esc(term)}" autocomplete="off"></label>
       <div class="chips scroll">${chips.map(([id, n]) => `<button class="chip ${filter === id ? 'on' : ''}" data-f="${id}">${n}</button>`).join('')}</div>
       <div id="ex-list">${listHtml()}</div>`,

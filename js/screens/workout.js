@@ -85,7 +85,7 @@ export function render() {
           <span class="tag">${fmtMin(w.seconds)}</span></a>`;
       }).join('')}</div></div>
     <div class="grid2">
-      <a class="card tile" href="#/progress">${icon('chart')}<div><div class="tile-title">${L('Progress', 'Fortschritt')}</div><div class="tile-sub">${L('Consistency &amp; records', 'Beständigkeit &amp; Rekorde')}</div></div></a>
+      <a class="card tile" href="#/exercises">${icon('exercises')}<div><div class="tile-title">${L('Exercises', 'Übungen')}</div><div class="tile-sub">${L('{n} with video', '{n} mit Video', { n: Object.keys(EX).length })}</div></div></a>
       <a class="card tile" href="#/history">${icon('history')}<div><div class="tile-title">${L('History', 'Verlauf')}</div><div class="tile-sub">${L('{n} sessions', '{n} Trainings', { n: db.history.length })}</div></div></a>
     </div>`;
 
@@ -128,7 +128,7 @@ function daySheet(d) {
         const t = e.target.closest('button');
         if (!t) return;
         if (t.matches('[data-go-start]')) { close(); startSession(w); go('session'); }
-        if (t.matches('[data-mark]')) { logManual(w, d.date); close(); toast(L('Marked as completed.', 'Als erledigt markiert.')); refresh(); }
+        if (t.matches('[data-mark]')) { logManual(w, d.date); close(); toast(L('Marked as completed. ✅', 'Als erledigt markiert. ✅')); refresh(); }
         if (t.dataset.del) {
           close();
           if (await confirmDialog({ title: L('Remove this workout?', 'Dieses Training entfernen?'), text: L('It will be removed from your history and progress.', 'Es wird aus Verlauf und Fortschritt entfernt.'), confirm: L('Remove', 'Entfernen'), danger: true })) {

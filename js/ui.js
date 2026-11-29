@@ -139,9 +139,13 @@ export function ring(pct, { size = 64, stroke = 6, label = '' } = {}) {
     <span>${label}</span></div>`;
 }
 
-export const backBar = (href, title = '', right = '') => `<header class="topbar">
-  <a class="icon-btn" href="${href}" aria-label="${L('Back', 'Zurück')}">${icon('left')}</a>
-  <h2 class="topbar-title">${esc(title)}</h2><div class="topbar-right">${right}</div></header>`;
+// Emojis stay plain Unicode text, so every phone shows its own emoji style (Apple / Android).
+// Decorative ones are hidden from screen readers; pass a label when the emoji carries meaning.
+export const emo = (e, label = '') => (label ? `<span class="emo" role="img" aria-label="${esc(label)}">${e}</span>` : `<span class="emo" aria-hidden="true">${e}</span>`);
+
+export const backBar = (href, title = '', right = '', emoji = '') => `<header class="topbar">
+  <a class="icon-btn" href="${href}" data-back aria-label="${L('Back', 'Zurück')}">${icon('left')}</a>
+  <h2 class="topbar-title">${emoji && title ? emo(emoji) + ' ' : ''}${esc(title)}</h2><div class="topbar-right">${right}</div></header>`;
 
 export function toast(msg) {
   const t = document.createElement('div');

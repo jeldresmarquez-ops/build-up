@@ -1,5 +1,5 @@
 import { db } from '../store.js';
-import { esc, icon, backBar, sheet, toast, confirmDialog } from '../ui.js';
+import { esc, icon, emo, backBar, sheet, toast, confirmDialog } from '../ui.js';
 import { L } from '../i18n.js';
 import * as F from '../logic/food.js';
 import { go, refresh } from '../router.js';
@@ -26,18 +26,18 @@ function productRow(p) {
 function resultsHtml() {
   if (lastResults === 'loading') return `<div class="stack-sm">${[1, 2, 3].map(() => '<div class="skeleton" style="height:68px"></div>').join('')}</div>`;
   if (lastResults?.error) {
-    return `<div class="card empty">${icon('info')}<b>${lastResults.error === 'network' ? L('You seem to be offline', 'Du scheinst offline zu sein') : L('Search is unavailable right now', 'Die Suche ist gerade nicht verfügbar')}</b>
+    return `<div class="card empty">${icon('info')}<b>${lastResults.error === 'network' ? L('You seem to be offline', 'Du scheinst offline zu sein') + ' ' + emo('📶') : L('Search is unavailable right now', 'Die Suche ist gerade nicht verfügbar')}</b>
       ${L('The food database could not be reached. Your saved products still work.', 'Die Lebensmittel-Datenbank ist nicht erreichbar. Deine gespeicherten Produkte funktionieren weiterhin.')}<div class="mt"><button class="btn btn-ghost btn-sm" data-retry>${L('Try again', 'Erneut versuchen')}</button></div></div>`;
   }
   if (Array.isArray(lastResults)) {
-    if (!lastResults.length) return `<div class="card empty">${icon('search')}<b>${L('No products found', 'Keine Produkte gefunden')}</b>${L('Try a different name or brand.', 'Versuche einen anderen Namen oder eine andere Marke.')}</div>`;
+    if (!lastResults.length) return `<div class="card empty">${icon('search')}<b>${L('No products found', 'Keine Produkte gefunden')} ${emo('🔍')}</b>${L('Try a different name or brand.', 'Versuche einen anderen Namen oder eine andere Marke.')}</div>`;
     return `<p class="eyebrow">${L('Results for “{q}”', 'Ergebnisse für „{q}“', { q: esc(lastQuery) })}</p><div class="card list-card mt-sm">${lastResults.map(productRow).join('')}</div>`;
   }
   return '';
 }
 
 export function render() {
-  const html = `<h1 class="h1">Food</h1>
+  const html = `<h1 class="h1">${L('Food', 'Essen')}</h1>
     <p class="muted" style="margin-top:6px">${L('Scan. Understand. Choose well.', 'Scannen. Verstehen. Gut wählen.')}</p>
     <button class="card scan-card" data-scan>
       <div class="row-icon">${icon('scan')}</div>
@@ -54,7 +54,7 @@ export function render() {
         <a class="btn btn-ghost btn-sm" href="#/food/p/${encodeURIComponent(c)}">${L('Look up', 'Nachschlagen')}</a></div>`).join('')}</div></div>` : ''}
     <div><div class="section-title"><h3 class="h3">${L('Your products', 'Deine Produkte')}</h3>${db.foods.length ? `<span class="muted small">${db.foods.length}</span>` : ''}</div>
       ${db.foods.length ? `<div class="card list-card">${db.foods.slice(0, 40).map(productRow).join('')}</div>`
-        : `<div class="card empty">${icon('food')}<b>${L('No products yet', 'Noch keine Produkte')}</b>${L('Scanned and viewed products are saved here – also available offline.', 'Gescannte und angesehene Produkte werden hier gespeichert – auch offline verfügbar.')}</div>`}</div>
+        : `<div class="card empty">${icon('food')}<b>${L('No products yet', 'Noch keine Produkte')} ${emo('📭')}</b>${L('Scanned and viewed products are saved here – also available offline.', 'Gescannte und angesehene Produkte werden hier gespeichert – auch offline verfügbar.')}</div>`}</div>
     <p class="note">${DISCLAIMER()} ${L('Data from Open Food Facts.', 'Daten von Open Food Facts.')}</p>`;
 
   return {

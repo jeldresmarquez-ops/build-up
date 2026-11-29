@@ -19,7 +19,7 @@ export async function confirmEndSick() {
   });
   if (!ok) return false;
   endSick();
-  toast(L('Sick mode ended. Welcome back!', 'Krank-Modus beendet. Willkommen zurück!'));
+  toast(L('Sick mode ended. Welcome back! 👋', 'Krank-Modus beendet. Willkommen zurück! 👋'));
   return true;
 }
 
@@ -92,7 +92,7 @@ export function render() {
         if (b.dataset.sev) { choice = b.dataset.sev; refresh(); return; }
         if (b.matches('[data-start-sick]') && choice) {
           startSick(choice); choice = null;
-          toast(L('Get well soon!', 'Gute Besserung!'));
+          toast(L('Get well soon! 🍵', 'Gute Besserung! 🍵'));
           refresh(); return;
         }
         if (b.matches('[data-go]')) {

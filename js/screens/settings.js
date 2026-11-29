@@ -2,10 +2,11 @@ import { db, save, replaceAll, resetAll } from '../store.js';
 import { esc, icon, backBar, toast, confirmDialog, download, DAYS, DAYS_LONG, weekdayIdx, ACCENTS, applyAppearance, logo } from '../ui.js';
 import { L, lang, setLang } from '../i18n.js';
 import { askPermission, notificationsSupported, nextReminder, buildICS, MESSAGE } from '../logic/reminders.js';
-import { refresh } from '../router.js';
+import { refresh, go } from '../router.js';
+import { clearNav } from '../nav.js';
 import { resetProgression } from '../logic/progression.js';
 
-export const VERSION = '2.7.0';
+export const VERSION = '2.8.0';
 
 export function render({ page }) {
   const fn = { language, reminders, appearance, data, about }[page];
@@ -114,7 +115,8 @@ function appearance() {
         <div class="grid2 mt-sm">${Object.entries(ACCENTS).map(([k, a]) => `<button class="card card-tight row-flex" data-accent="${k}" style="${s.accent === k ? 'border-color:var(--text)' : ''}">
           <span style="width:26px;height:26px;border-radius:50%;background:${a.color};border:1px solid var(--line2);flex:none"></span><span class="row-title grow">${a.name}</span>
           ${s.accent === k ? icon('check', 'ic-sm') : ''}</button>`).join('')}</div></div>
-      <div class="card list-card">${toggleRow('a-motion', L('Animations', 'Animationen'), L('Smooth transitions and effects.', 'Sanfte Übergänge und Effekte.'), s.motion !== false)}</div>
+      <div class="card list-card">${toggleRow('a-motion', L('Animations', 'Animationen'), L('Smooth transitions and effects.', 'Sanfte Übergänge und Effekte.'), s.motion !== false)}
+        ${toggleRow('a-hidenav', L('Hide tab bar while scrolling', 'Leiste beim Scrollen ausblenden'), L('Scroll down to hide it, scroll up to bring it back.', 'Beim Runterscrollen verschwindet sie, beim Hochscrollen kommt sie zurück.'), s.hideNav === true)}</div>
 `,
     mount(view) {
       view.addEventListener('click', e => {
@@ -125,6 +127,7 @@ function appearance() {
         s.accent = b.dataset.accent; save(); applyAppearance(); refresh();
       });
       view.querySelector('#a-motion').addEventListener('change', e => { s.motion = e.target.checked; save(); applyAppearance(); });
+      view.querySelector('#a-hidenav').addEventListener('change', e => { s.hideNav = e.target.checked; save(); });
     },
   };
 }
@@ -176,6 +179,7 @@ function data() {
         }
         if (act === 'all' && await confirmDialog({ title: L('Delete all data?', 'Alle Daten löschen?'), text: L('Your profile, progress, favourites and settings will be permanently deleted from this device. This cannot be undone.', 'Dein Profil, Fortschritt, Favoriten und Einstellungen werden dauerhaft von diesem Gerät gelöscht. Das kann nicht rückgängig gemacht werden.'), confirm: L('Delete everything', 'Alles löschen'), danger: true })) {
           resetAll();
+          clearNav();
           location.hash = '';
           location.reload();
         }
@@ -206,7 +210,7 @@ function about() {
     mount(view) {
       view.querySelector('[data-story]').addEventListener('click', async () => {
         const { show } = await import('./story.js');
-        show(() => { location.hash = '#/home'; });
+        show(() => go('home'));
       });
     },
   };

@@ -51,7 +51,7 @@ function drinksSection() {
   const recent = db.water.recent || [];
   return `<div><div class="between"><p class="eyebrow">${L('Other drinks today', 'Andere Getränke heute')}</p>${other ? `<p class="tiny muted">${Wt.fmtL(other)}</p>` : ''}</div>
     <div class="card list-card mt-sm">
-      ${list.map(d => `<div class="row"><div class="row-icon">🥤</div>
+      ${list.map(d => `<div class="row"><div class="row-icon" aria-hidden="true">🥤</div>
         <div class="grow" style="min-width:0"><div class="row-title">${esc(d.name)}</div>
           <div class="row-sub">${d.ml} ml${nutri(d) ? ` · ${nutri(d)}` : ''}</div></div>
         <button class="icon-btn" data-del-drink="${d.id}" aria-label="${L('Remove', 'Entfernen')}">${icon('trash', 'ic-sm')}</button></div>`).join('')}
@@ -146,7 +146,7 @@ export function render() {
   const auto = !w.goalMl;
   const days = Wt.lastDays(7), reached = days.filter(d => d.ml >= gml).length;
   return {
-    html: `${backBar('#/home', L('Water', 'Wasser'))}
+    html: `${backBar('#/home', L('Water', 'Wasser'), '', '💧')}
       <div class="center water-hero">
         ${ring(ml / gml, { size: 190, stroke: 14, label: `<b class="wh-n">${n}<small>/${goal}</small></b>` })}
         <p class="row-title mt">${Wt.fmtL(ml)} ${L('of', 'von')} ${Wt.fmtL(gml)}</p>
