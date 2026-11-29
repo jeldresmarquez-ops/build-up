@@ -164,8 +164,11 @@ export function render() {
           <div class="row-flex mt-sm"><button class="water-btn" data-goal="-1" aria-label="${L('Less', 'Weniger')}">${icon('minus', 'ic-sm')}</button>
             <p class="grow center num" style="font-size:26px">${Wt.fmtL(gml)}</p>
             <button class="water-btn" data-goal="1" aria-label="${L('More', 'Mehr')}">${icon('plus', 'ic-sm')}</button></div>
+          <div class="chips mt-sm" style="justify-content:center">${[1500, 2000, 2500, 3000].map(v => `<button class="chip ${gml === v ? 'on' : ''}" data-goal-set="${v}">${Wt.fmtL(v)}${v === Wt.autoGoalMl() ? ' <span class="rec">' + L('for you', 'für dich') + '</span>' : ''}</button>`).join('')}</div>
+          ${!db.profile.weight ? `<div class="callout mt-sm" style="display:block"><b style="color:var(--text)">${L('Personal goal?', 'Persönliches Ziel?')}</b> ${L('Pick your weight – your goal adjusts to it.', 'Wähle dein Gewicht – dein Ziel passt sich daran an.')}
+            <div class="chips mt-sm">${[50, 60, 70, 80, 90, 100].map(kg => `<button class="chip" data-kg="${kg}">${kg} kg</button>`).join('')}</div></div>` : ''}
           <p class="muted small mt-sm center">${auto
-            ? (db.profile.weight ? L('Automatic – based on your weight ({kg} kg)', 'Automatisch – nach deinem Gewicht ({kg} kg)', { kg: db.profile.weight }) : L('Automatic – 2 litres. Add your weight in the profile for a personal goal.', 'Automatisch – 2 Liter. Trag dein Gewicht im Profil ein für ein persönliches Ziel.'))
+            ? (db.profile.weight ? L('Automatic – based on your weight ({kg} kg)', 'Automatisch – nach deinem Gewicht ({kg} kg)', { kg: db.profile.weight }) : L('Automatic – 2 litres.', 'Automatisch – 2 Liter.'))
             : `${L('Set by you', 'Von dir eingestellt')} · <button class="link-btn" data-goal-auto>${L('Back to automatic', 'Zurück auf automatisch')}</button>`}</p></div>
         <div><p class="row-title">${L('Glass size', 'Glasgröße')}</p>
           <div class="seg mt-sm">${Wt.GLASS_SIZES.map(s => `<button class="${Wt.glassMl() === s ? 'on' : ''}" data-glass="${s}">${s} ml</button>`).join('')}</div></div>
@@ -185,6 +188,8 @@ export function render() {
         if (b.dataset.delDrink) { Wt.removeDrink(b.dataset.delDrink); refresh(); return; }
         if (b.dataset.goal) { w.goalMl = Math.min(5000, Math.max(1000, gml + Number(b.dataset.goal) * 250)); save(); refresh(); return; }
         if (b.matches('[data-goal-auto]')) { w.goalMl = null; save(); refresh(); return; }
+        if (b.dataset.goalSet) { const v = Number(b.dataset.goalSet); w.goalMl = v === Wt.autoGoalMl() ? null : v; save(); refresh(); return; }
+        if (b.dataset.kg) { db.profile.weight = Number(b.dataset.kg); save(); toast(L('Goal adjusted to your weight. 💧', 'Ziel an dein Gewicht angepasst. 💧')); refresh(); return; }
         if (b.dataset.glass) { w.glass = Number(b.dataset.glass); save(); refresh(); }
       });
       view.querySelector('#w-remind').addEventListener('change', async e => {

@@ -6,6 +6,7 @@ import * as St from '../logic/stats.js';
 import { EX } from '../data/exercises.js';
 import { deleteEntry } from '../logic/session.js';
 import { refresh } from '../router.js';
+import { levelCard } from './cards.js';
 
 let period = 7;
 
@@ -55,6 +56,7 @@ export function render() {
 
   return {
     html: `<h1 class="h1">${L('Progress', 'Fortschritt')}</h1>
+      ${levelCard('#/history')}
       <div class="stat-row">
         <div class="stat"><div class="num">${t.sessions}</div><div class="tiny">${L('Workouts', 'Trainings')}</div></div>
         <div class="stat"><div class="num">${Math.round(t.seconds / 60)}</div><div class="tiny">${L('Minutes', 'Minuten')}</div></div>

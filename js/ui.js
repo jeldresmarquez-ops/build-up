@@ -62,15 +62,31 @@ export const logoMark = `<svg class="logo-mark" viewBox="0 0 32 32" aria-hidden=
 export const logo = (size = 'md') =>
   `<div class="logo logo-${size}">${logoMark}<span>BUILD UP</span></div>`;
 
+// Accent colours: one shade for the dark mode, a deeper one for the light mode (readable on light grey).
+// Everything else (tints, pressed state, text colour on top) is derived from it – see applyAppearance + css.
 export const ACCENTS = {
-  electric: { name: L('Electric', 'Elektrisch'), color: '#4C7DFF', ink: '#FFFFFF' },
-  ice: { name: L('Ice', 'Eis'), color: '#8FD3FF', ink: '#08131C' },
-  violet: { name: L('Violet', 'Violett'), color: '#9D7CFF', ink: '#FFFFFF' },
-  mono: { name: 'Mono', color: '#F4F4F5', ink: '#0A0A0B' },
+  electric: { name: L('Electric', 'Elektrisch'), color: '#4C7DFF', light: '#2F5FE0' },
+  ice: { name: L('Ice', 'Eis'), color: '#8FD3FF', light: '#1A6CA0' },
+  violet: { name: L('Violet', 'Violett'), color: '#9D7CFF', light: '#6A45E0' },
+  green: { name: L('Green', 'Grün'), color: '#3DD68C', light: '#13804A' },
+  orange: { name: 'Orange', color: '#FF9442', light: '#A94C00' },
+  red: { name: L('Red', 'Rot'), color: '#FF5C5C', light: '#C8262B' },
+  pink: { name: 'Pink', color: '#FF6EB4', light: '#C02A79' },
+  mono: { name: 'Mono', color: '#F4F4F5', light: '#0E0E11' },
 };
 
-// pale accents are hard to read on the light background → darker shade there
-const LIGHT_ACCENT = { ice: { color: '#1F8AC9', ink: '#FFFFFF' }, mono: { color: '#0E0E11', ink: '#FFFFFF' } };
+// text on a coloured surface: white or black, whichever reads better (WCAG contrast)
+const luminance = hex => {
+  const n = parseInt(hex.slice(1), 16);
+  return [n >> 16, (n >> 8) & 255, n & 255]
+    .map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; })
+    .reduce((t, v, i) => t + v * [0.2126, 0.7152, 0.0722][i], 0);
+};
+export const inkFor = hex => {
+  const l = luminance(hex);
+  return (1.05 / (l + 0.05)) >= ((l + 0.05) / 0.05) ? '#FFFFFF' : '#0A0A0B';
+};
+
 const systemDark = window.matchMedia?.('(prefers-color-scheme: dark)');
 export const themeOf = () => {
   const t = db.settings.theme;
@@ -80,10 +96,11 @@ export const themeOf = () => {
 export function applyAppearance() {
   const r = document.documentElement;
   const theme = themeOf();
-  const a = (theme === 'light' && LIGHT_ACCENT[db.settings.accent]) || ACCENTS[db.settings.accent] || ACCENTS.electric;
+  const acc = ACCENTS[db.settings.accent] || ACCENTS.electric;
+  const color = theme === 'light' ? acc.light : acc.color;
   r.dataset.theme = theme;
-  r.style.setProperty('--accent', a.color);
-  r.style.setProperty('--accent-ink', a.ink);
+  r.style.setProperty('--accent', color);
+  r.style.setProperty('--accent-ink', inkFor(color));
   r.classList.toggle('no-motion', db.settings.motion === false);
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#F3F3F6' : '#08080A');
   document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]')?.setAttribute('content', theme === 'light' ? 'default' : 'black-translucent');

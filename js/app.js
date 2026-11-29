@@ -2,7 +2,7 @@ import { db } from './store.js';
 import { applyAppearance } from './ui.js';
 import { L } from './i18n.js';
 import { setRenderer, setNavigator, currentPath } from './router.js';
-import { initNav, go as navGo, selectTab } from './nav.js';
+import { initNav, go as navGo, selectTab, clearNav } from './nav.js';
 import { tabbarHtml, mountTabbar, updateTabbar, TAB_ROOTS } from './tabbar.js';
 import * as story from './screens/story.js';
 import * as onboarding from './screens/onboarding.js';
@@ -130,9 +130,9 @@ function boot() {
     // No automatic reload: new versions only arrive via Profile → "Check for updates".
   }
   if (!db.storySeen) {
-    story.show(() => onboarding.show(() => { location.hash = '#/home'; startShell(); }));
+    story.show(() => onboarding.show(() => { clearNav(); location.hash = '#/home'; startShell(); }));
   } else if (!db.onboarded) {
-    onboarding.show(() => { location.hash = '#/home'; startShell(); });
+    onboarding.show(() => { clearNav(); location.hash = '#/home'; startShell(); });
   } else {
     startShell();
     startup.show();

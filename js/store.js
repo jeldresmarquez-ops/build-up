@@ -8,7 +8,7 @@ const defaults = () => ({
   profile: {
     name: '', age: null, weight: null,
     experience: 'beginner', goals: [], areas: [], preferred: [],
-    daysPerWeek: 3, minutes: 20, reminderTime: '18:00',
+    daysPerWeek: 3, minutes: 20, reminderTime: '18:00', planName: '',
   },
   planDays: [0, 2, 4], // 0 = Monday … 6 = Sunday
   history: [],
@@ -26,6 +26,7 @@ const defaults = () => ({
   challenge: null,
   water: { days: {}, goalMl: null, glass: 250, remind: false, lastDrink: 0, lastRemind: 0, drinks: {}, recent: [] },
   equipment: { items: [], notes: {}, photos: [], usePlans: true },
+  backup: { atSessions: 0, at: 0, snoozedAt: 0 },
 });
 
 function merge(p) {
@@ -39,6 +40,7 @@ function merge(p) {
     rotation: { ...d.rotation, ...(p.rotation || {}) },
     water: { ...d.water, ...(p.water || {}), days: { ...((p.water && p.water.days) || {}) } },
     equipment: { ...d.equipment, ...(p.equipment || {}) },
+    backup: { ...d.backup, ...(p.backup || {}) },
   };
 }
 

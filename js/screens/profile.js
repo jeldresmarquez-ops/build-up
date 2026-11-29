@@ -7,6 +7,9 @@ import { GOALS, AREAS_TO_IMPROVE, EXPERIENCE, MINUTES, label } from '../data/opt
 import { EXERCISES, EX } from '../data/exercises.js';
 import { defaultDays } from '../logic/plan.js';
 import { go } from '../router.js';
+import { PLAN_NAMES } from './onboarding.js';
+import { profileSteps, built } from '../logic/milestones.js';
+import { progressBar } from './cards.js';
 
 const menu = (href, ic, title, sub = '') => `<a class="row" href="${href}"><div class="row-icon">${icon(ic)}</div>
   <div class="grow"><div class="row-title">${title}</div>${sub ? `<div class="row-sub">${sub}</div>` : ''}</div>${icon('right', 'chev')}</a>`;
@@ -14,6 +17,30 @@ const menu = (href, ic, title, sub = '') => `<a class="row" href="${href}"><div 
 const tags = (list, empty) => list.length
   ? `<div class="chips mt-sm">${list.map(t => `<span class="tag" style="height:32px;padding:0 12px">${esc(t)}</span>`).join('')}</div>`
   : `<p class="muted small mt-sm">${empty}</p>`;
+
+function completeCard() {
+  const ps = profileSteps();
+  if (ps.done === ps.total) return '';
+  const left = ps.total - ps.done;
+  return `<div class="card">
+    <div class="between"><p class="eyebrow">${L('Your profile', 'Dein Profil')}</p><p class="tiny muted">${Math.round(ps.pct * 100)} %</p></div>
+    <div class="mt-sm">${progressBar(ps.pct, L('Profile complete', 'Profil vollständig'))}</div>
+    <p class="small muted mt-sm">${left === 1 ? L('1 step left to a complete profile:', 'Noch 1 Schritt bis zum vollständigen Profil:') : L('{n} steps left to a complete profile:', 'Noch {n} Schritte bis zum vollständigen Profil:', { n: left })}</p>
+    <div class="chips mt-sm">${ps.open.map(s => `<a class="chip" href="${s.href}">+ ${esc(s.label)}</a>`).join('')}</div></div>`;
+}
+
+function builtCard() {
+  const b = built();
+  const p = db.profile;
+  return `<a class="card accent" href="#/progress">
+    <p class="eyebrow">${L('Built by you', 'Von dir aufgebaut')}</p>
+    <p class="h3 mt-sm">${p.planName ? esc(p.planName) : L('Your plan', 'Dein Plan')} · ${L('{n} days a week', '{n} Tage pro Woche', { n: db.planDays.length })}</p>
+    <div class="stat-row mt">
+      <div><div class="num" style="font-size:26px">${b.sessions}</div><div class="tiny muted">${L('Workouts', 'Trainings')}</div></div>
+      <div><div class="num" style="font-size:26px">${b.minutes}</div><div class="tiny muted">${L('Minutes', 'Minuten')}</div></div>
+      <div><div class="num" style="font-size:26px">${b.records}</div><div class="tiny muted">${L('Records', 'Rekorde')}</div></div>
+    </div></a>`;
+}
 
 export function render() {
   const p = db.profile;
@@ -26,6 +53,8 @@ export function render() {
         <div class="avatar avatar-lg">${esc((p.name || 'A')[0].toUpperCase())}</div>
         <div class="grow"><p class="h3" style="font-size:20px">${esc(p.name || 'Athlete')}</p><p class="muted small">${esc(meta)}</p></div>
         <a class="icon-btn" href="#/profile/edit" aria-label="${L('Edit profile', 'Profil bearbeiten')}">${icon('edit')}</a></div>
+      ${completeCard()}
+      ${builtCard()}
       <div class="card card-tight"><div class="row-flex" style="margin-bottom:10px">${icon('globe', 'ic-sm')}<span class="row-title">Sprache / Language</span></div>
         <div class="seg"><button type="button" class="${lang === 'de' ? 'on' : ''}" data-lang="de">Deutsch</button><button type="button" class="${lang === 'en' ? 'on' : ''}" data-lang="en">English</button></div></div>
       ${!isStandalone() ? `<div class="callout" style="flex-wrap:wrap">${icon('phone')}<span class="grow"><b style="color:var(--text)">${L('Install BUILD UP:', 'BUILD UP installieren:')}</b> ${ios
@@ -88,6 +117,8 @@ export function edit() {
       <form id="pf" class="stack-lg" autocomplete="off">
         <div class="stack">
           <label class="field"><span>${L('Name', 'Name')}</span><input class="input" name="name" maxlength="30" required value="${esc(p.name)}"></label>
+          <div><label class="field"><span>${L('Name of your plan', 'Name deines Plans')}</span><input class="input" name="plan" maxlength="30" placeholder="${esc(PLAN_NAMES()[0])}" value="${esc(p.planName || '')}"></label>
+            <div class="chips mt-sm">${PLAN_NAMES().map(n => `<button type="button" class="chip" data-plan-name="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>
           <div class="grid2">
             <label class="field"><span>${L('Age', 'Alter')}</span><input class="input" name="age" type="number" inputmode="numeric" min="8" max="99" placeholder="${L('Optional', 'Optional')}" value="${p.age ?? ''}"></label>
             <label class="field"><span>${L('Weight (kg)', 'Gewicht (kg)')}</span><input class="input" name="weight" type="number" inputmode="decimal" step="0.1" min="20" max="250" placeholder="${L('Optional', 'Optional')}" value="${p.weight ?? ''}"></label>
@@ -107,6 +138,7 @@ export function edit() {
       f.addEventListener('click', e => {
         const b = e.target.closest('button[type="button"]');
         if (!b) return;
+        if (b.dataset.planName) { f.plan.value = b.dataset.planName; return; }
         if (b.dataset.many) {
           const k = b.dataset.many, id = b.dataset.id;
           p[k] = p[k].includes(id) ? p[k].filter(x => x !== id) : [...p[k], id];
@@ -129,6 +161,7 @@ export function edit() {
         if (!name) { toast(L('Please enter your name.', 'Bitte gib deinen Namen ein.')); return; }
         const age = parseInt(f.age.value, 10), w = parseFloat(f.weight.value);
         p.name = name;
+        p.planName = f.plan.value.trim().slice(0, 30);
         p.age = age >= 8 && age <= 99 ? age : null;
         p.weight = w >= 20 && w <= 250 ? Math.round(w * 10) / 10 : null;
         if (!days.length) days = defaultDays(p.daysPerWeek);

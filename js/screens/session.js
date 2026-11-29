@@ -8,6 +8,8 @@ import { unit } from '../logic/stats.js';
 import { MESSAGES } from '../data/quotes.js';
 import { go } from '../router.js';
 import { toast } from '../ui.js';
+import { levelInfo, weekGoal, exportBackup, snoozeBackup, celebrate } from '../logic/milestones.js';
+import { levelCard, backupCard } from './cards.js';
 import { figureSvg, animateFigures } from '../figure.js';
 import { stepFor } from '../logic/progression.js';
 
@@ -264,10 +266,24 @@ export function summary({ id }) {
   if (!e) return { html: `<div class="empty mt-lg"><b>${L('Workout not found', 'Training nicht gefunden')}</b></div><a class="btn btn-primary btn-block" href="#/home">${L('Home', 'Home')}</a>` };
   const msgs = [...MESSAGES.consistency, ...MESSAGES.training];
   const msg = msgs[db.history.length % msgs.length];
+  // real milestones of this very workout (only for the latest one)
+  const latest = db.history[db.history.length - 1]?.id === e.id;
+  const n = db.history.length;
+  const lvNow = levelInfo(n), lvBefore = levelInfo(n - 1);
+  const levelUp = latest && lvNow.level > lvBefore.level;
+  const wg = weekGoal();
+  const weekNow = latest && wg.done === wg.target;
+  const wins = [
+    levelUp ? `<div class="win">${emo('⬆️')}<div><b>${L('Level {n} reached', 'Level {n} erreicht', { n: lvNow.level })}</b><span>${esc(lvNow.name)}</span></div></div>` : '',
+    weekNow ? `<div class="win">${emo('🎯')}<div><b>${L('Weekly goal reached', 'Wochenziel geschafft')}</b><span>${L('{a} of {b} workouts this week', '{a} von {b} Trainings diese Woche', { a: wg.done, b: wg.target })}</span></div></div>` : '',
+  ].join('');
   return {
     html: `<div class="center mt-lg"><div class="check-badge">${icon('check')}</div>
         <p class="eyebrow mt">${L('Workout complete', 'Training geschafft')} ${emo('🎉')}</p><h1 class="h1 mt-sm">${esc(nameOf(e))}</h1>
         <p class="muted mt-sm">${esc(msg)}</p></div>
+      ${wins ? `<div class="stack-sm">${wins}</div>` : ''}
+      ${levelUp ? '' : levelCard('#/progress')}
+      ${backupCard()}
       <div class="stat-row">
         <div class="stat"><div class="num">${Math.round(e.dur / 60)}<span class="small muted"> min</span></div><div class="tiny">${L('Duration', 'Dauer')}</div></div>
         <div class="stat"><div class="num">${e.sets}</div><div class="tiny">${L('Sets', 'Sätze')}</div></div>
@@ -280,6 +296,14 @@ export function summary({ id }) {
         <div class="row-sub">${it.done.map(d => unit(it.exId, d, it.mode)).join(' · ')}${it.rating ? ' · ' + RATING[it.rating]() : ''}</div></div></div>`).join('')}</div>
       <div class="stack-sm"><a class="btn btn-primary btn-block" href="#/home">${L('Back to home', 'Zurück zum Start')}</a>
         <a class="btn btn-ghost btn-block" href="#/progress">${L('View progress', 'Fortschritt ansehen')}</a></div>`,
+    mount(view) {
+      if (latest && (levelUp || weekNow)) celebrate(view.querySelector('.check-badge'));
+      view.addEventListener('click', e => {
+        if (e.target.closest('[data-backup]')) { exportBackup(); view.querySelector('.backup-card')?.remove(); return; }
+        const later = e.target.closest('[data-backup-later]');
+        if (later) { snoozeBackup(Number(later.dataset.backupLater)); view.querySelector('.backup-card')?.remove(); }
+      });
+    },
   };
 }
 

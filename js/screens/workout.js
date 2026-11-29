@@ -42,7 +42,7 @@ export function render() {
   const plan = weekPlan(weekOffset);
   const s = db.session;
   const html = `
-    <h1 class="h1">${L('Workout', 'Training')}</h1>
+    <div><p class="eyebrow">${L('Your plan', 'Dein Plan')}${db.profile.planName ? ' · ' + esc(db.profile.planName) : ''}</p><h1 class="h1 mt-sm">${L('Workout', 'Training')}</h1></div>
     ${s ? `<a class="card card-tight row-flex" href="#/session" style="border-color:var(--accent)">
         <div class="row-icon" style="background:var(--accent);color:var(--accent-ink)">${icon('play')}</div>
         <div class="grow"><p class="tiny muted">${L('In progress', 'Läuft gerade')}</p><p class="row-title">${esc(nameOf(s))}</p></div>${icon('right', 'chev')}</a>` : ''}

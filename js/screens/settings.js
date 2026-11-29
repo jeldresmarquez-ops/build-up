@@ -1,12 +1,14 @@
 import { db, save, replaceAll, resetAll } from '../store.js';
-import { esc, icon, backBar, toast, confirmDialog, download, DAYS, DAYS_LONG, weekdayIdx, ACCENTS, applyAppearance, logo } from '../ui.js';
+import { esc, icon, backBar, toast, confirmDialog, download, DAYS, DAYS_LONG, weekdayIdx, ACCENTS, applyAppearance, logo, themeOf } from '../ui.js';
 import { L, lang, setLang } from '../i18n.js';
 import { askPermission, notificationsSupported, nextReminder, buildICS, MESSAGE } from '../logic/reminders.js';
 import { refresh, go } from '../router.js';
 import { clearNav } from '../nav.js';
+import { REMIND_TIMES } from './onboarding.js';
+import { exportBackup } from '../logic/milestones.js';
 import { resetProgression } from '../logic/progression.js';
 
-export const VERSION = '2.8.0';
+export const VERSION = '2.9.0';
 
 export function render({ page }) {
   const fn = { language, reminders, appearance, data, about }[page];
@@ -50,7 +52,8 @@ function reminders() {
       </div>
       ${r.enabled ? `
       <div class="card stack">
-        <label class="field"><span>${L('Time', 'Uhrzeit')}</span><input class="input" type="time" id="r-time" value="${esc(r.time)}"></label>
+        <div><span class="field"><span>${L('Time', 'Uhrzeit')}</span></span><div class="chips">${REMIND_TIMES.map(t => `<button type="button" class="chip ${r.time === t ? 'on' : ''}" data-rtime="${t}">${t}</button>`).join('')}</div>
+          <label class="field mt-sm"><span>${L('or your own time', 'oder eigene Uhrzeit')}</span><input class="input" type="time" id="r-time" value="${esc(r.time)}"></label></div>
         <div><span class="field"><span>${L('Days', 'Tage')}</span></span><div class="daypick">${DAYS.map((d, i) => `<button type="button" data-d="${i}" class="${r.days.includes(i) ? 'on' : ''}">${d.slice(0, 2)}</button>`).join('')}</div></div>
         <p class="muted small">${next ? L('Next: {d} at {t}', 'Nächste: {d} um {t}', { d: DAYS_LONG[weekdayIdx(next)], t: next.toTimeString().slice(0, 5) }) : L('Choose at least one day.', 'Wähle mindestens einen Tag.')}</p>
       </div>
@@ -79,6 +82,7 @@ function reminders() {
         save(); refresh();
       });
       view.querySelector('#r-time')?.addEventListener('change', e => { r.time = e.target.value || '18:00'; r.lastFired = null; save(); refresh(); });
+      view.querySelectorAll('[data-rtime]').forEach(b => b.addEventListener('click', () => { r.time = b.dataset.rtime; r.lastFired = null; save(); refresh(); }));
       view.addEventListener('click', async e => {
         const b = e.target.closest('button');
         if (!b) return;
@@ -111,9 +115,9 @@ function appearance() {
         <div class="theme-opts mt-sm">${[['dark', L('Dark', 'Dunkel')], ['light', L('Light', 'Hell')], ['auto', L('Automatic', 'Automatisch')]].map(([k, n]) => `<button class="theme-opt ${(s.theme || 'dark') === k ? 'on' : ''}" data-theme-opt="${k}">
           <span class="theme-swatch ${k}"><i></i><i></i></span>${n}</button>`).join('')}</div>
         <p class="note mt-sm">${L('Light is easier to read outside in the sun. Automatic follows your phone’s setting.', 'Hell ist draußen in der Sonne besser lesbar. Automatisch folgt der Einstellung deines Handys.')}</p></div>
-      <div><p class="eyebrow">${L('Accent colour', 'Akzentfarbe')}</p>
-        <div class="grid2 mt-sm">${Object.entries(ACCENTS).map(([k, a]) => `<button class="card card-tight row-flex" data-accent="${k}" style="${s.accent === k ? 'border-color:var(--text)' : ''}">
-          <span style="width:26px;height:26px;border-radius:50%;background:${a.color};border:1px solid var(--line2);flex:none"></span><span class="row-title grow">${a.name}</span>
+      <div><p class="eyebrow">${L('Your colour', 'Deine Farbe')}</p><p class="note mt-sm">${L('Used for buttons, icons, progress and highlights across the app.', 'Für Knöpfe, Icons, Fortschritt und Akzente in der ganzen App.')}</p>
+        <div class="grid2 mt-sm">${Object.entries(ACCENTS).map(([k, a]) => `<button class="card card-tight row-flex" data-accent="${k}" style="${s.accent === k ? 'border-color:var(--accent);background:var(--accent-softer)' : ''}" aria-pressed="${s.accent === k}">
+          <span style="width:26px;height:26px;border-radius:50%;background:${themeOf() === 'light' ? a.light : a.color};border:1px solid var(--line2);flex:none"></span><span class="row-title grow">${a.name}</span>
           ${s.accent === k ? icon('check', 'ic-sm') : ''}</button>`).join('')}</div></div>
       <div class="card list-card">${toggleRow('a-motion', L('Animations', 'Animationen'), L('Smooth transitions and effects.', 'Sanfte Übergänge und Effekte.'), s.motion !== false)}
         ${toggleRow('a-hidenav', L('Hide tab bar while scrolling', 'Leiste beim Scrollen ausblenden'), L('Scroll down to hide it, scroll up to bring it back.', 'Beim Runterscrollen verschwindet sie, beim Hochscrollen kommt sie zurück.'), s.hideNav === true)}</div>
@@ -165,7 +169,7 @@ function data() {
         if (!b) return;
         const act = b.dataset.act;
         if (act === 'export') {
-          download(`buildup-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(db, null, 2));
+          exportBackup();
           return;
         }
         if (act === 'foods' && await confirmDialog({ title: L('Clear product history?', 'Produktverlauf löschen?'), text: L('All saved products will be removed.', 'Alle gespeicherten Produkte werden entfernt.'), confirm: L('Clear', 'Löschen'), danger: true })) {

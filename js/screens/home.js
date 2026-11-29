@@ -12,6 +12,8 @@ import { go, refresh } from '../router.js';
 import { confirmEndSick } from './sick.js';
 import { challengeRow, confirmEndChallenge } from './challenge.js';
 import { waterCard } from './water.js';
+import { levelCard, backupCard } from './cards.js';
+import { exportBackup, snoozeBackup } from '../logic/milestones.js';
 
 function todayCard() {
   if (db.session) {
@@ -96,8 +98,10 @@ export function render() {
     <a class="card between" href="#/progress">
       <div><p class="eyebrow">${L('This week', 'Diese Woche')}</p>
         <p class="h2 mt-sm">${L('{a} of {b} workouts', '{a} von {b} Trainings', { a: wk, b: target })}</p>
-        <p class="muted small mt-sm">${L('{s} week streak · {t} total', '{s} Wochen in Folge · {t} gesamt', { s: weekStreak(), t: t.sessions })}</p></div>
+        <p class="muted small mt-sm">${wk >= target ? L('Weekly goal reached ✓', 'Wochenziel geschafft ✓') : target - wk === 1 ? L('1 more to your weekly goal', 'Noch 1 bis zum Wochenziel') : L('{n} more to your weekly goal', 'Noch {n} bis zum Wochenziel', { n: target - wk })}${weekStreak() ? ' · ' + L('{s} week streak', '{s} Wochen in Folge', { s: weekStreak() }) : ''}</p></div>
       ${ring(wk / target, { size: 72, stroke: 6, label: `${Math.round(Math.min(1, wk / target) * 100)}%` })}</a>
+    ${levelCard()}
+    ${backupCard()}
     ${last ? `<a class="card card-tight row-flex" href="#/history">
         <div class="row-icon">${icon('history')}</div>
         <div class="grow"><p class="tiny muted">${L('Last workout', 'Letztes Training')} · ${relDay(last.start)}</p><p class="row-title">${esc(nameOf(last))}</p></div>
@@ -117,6 +121,9 @@ export function render() {
       view.addEventListener('click', async e => {
         if (e.target.closest('[data-end-sick]')) { if (await confirmEndSick()) refresh(); return; }
         if (e.target.closest('[data-end-challenge]')) { if (await confirmEndChallenge()) refresh(); return; }
+        if (e.target.closest('[data-backup]')) { exportBackup(); refresh(); return; }
+        const later = e.target.closest('[data-backup-later]');
+        if (later) { snoozeBackup(Number(later.dataset.backupLater)); refresh(); return; }
         const b = e.target.closest('[data-start]');
         if (!b) return;
         startSession(buildWorkout(b.dataset.start, db.profile, Number(b.dataset.min) || undefined));

@@ -17,7 +17,9 @@ const unitWord = exId => (EX[exId].type === 'time' ? L('seconds', 'Sekunden') : 
 export async function confirmEndChallenge() {
   const ok = await confirmDialog({
     title: L('Cancel challenge?', 'Challenge abbrechen?'),
-    text: L('Your progress in this challenge will be deleted. You can start a new one any time.', 'Dein Fortschritt in dieser Challenge wird gelöscht. Du kannst jederzeit eine neue starten.'),
+    text: (active()?.done.length
+      ? L('You have completed {n} of 30 days. This progress will be deleted. ', 'Du hast {n} von 30 Tagen geschafft. Dieser Fortschritt wird gelöscht. ', { n: active().done.length })
+      : '') + L('You can start a new one any time.', 'Du kannst jederzeit eine neue starten.'),
     confirm: L('Cancel challenge', 'Challenge abbrechen'),
     cancel: L('Keep going', 'Weitermachen'),
     danger: true,

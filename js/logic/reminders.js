@@ -3,6 +3,7 @@ import { db, save } from '../store.js';
 import { dayKey, weekdayIdx, toast } from '../ui.js';
 import { entriesOn } from './plan.js';
 import { L } from '../i18n.js';
+import { weekStreak } from './stats.js';
 
 export const notificationsSupported = () => 'Notification' in window && 'serviceWorker' in navigator;
 
@@ -26,9 +27,16 @@ export function nextReminder(from = new Date()) {
 }
 
 export const MESSAGE = L('Time to work on yourself.', 'Zeit, an dir zu arbeiten.');
+// with a real streak: remind what you would keep
+export const reminderText = () => {
+  const s = weekStreak();
+  if (s >= 2) return L('Keep your {n}-week streak – today is a training day.', 'Halte deine {n}-Wochen-Serie – heute ist Trainingstag.', { n: s });
+  if (s === 1) return L('Keep your streak going – today is a training day.', 'Halte deine Serie am Laufen – heute ist Trainingstag.');
+  return MESSAGE;
+};
 
 async function fire() {
-  const body = MESSAGE;
+  const body = reminderText();
   if (db.reminders.notify && notificationsSupported() && Notification.permission === 'granted') {
     try {
       const reg = await navigator.serviceWorker.ready;
