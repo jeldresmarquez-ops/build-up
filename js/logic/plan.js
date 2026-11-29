@@ -16,13 +16,15 @@ export const CATEGORIES = [
   { id: 'full', name: L('Full Body', 'Ganzkörper'), desc: L('Every major muscle group in one session.', 'Alle großen Muskelgruppen in einer Einheit.'),
     pool: ['jumping-jack', 'squat', 'pushup', 'glute-bridge', 'lunge', 'mountain-climber', 'superman', 'plank', 'burpee'] },
   { id: 'upper', name: L('Upper Body', 'Oberkörper'), desc: L('Chest, shoulders, arms and back.', 'Brust, Schultern, Arme und Rücken.'),
-    pool: ['incline-pushup', 'pushup', 'superman', 'mountain-climber', 'plank', 'side-plank'] },
+    pool: ['incline-pushup', 'pushup', 'superman', 'floor-dip', 'pike-pushup', 'shoulder-taps', 'mountain-climber', 'plank', 'side-plank'] },
   { id: 'lower', name: L('Lower Body', 'Unterkörper'), desc: L('Legs and glutes for strength and power.', 'Beine und Gesäß für Kraft und Power.'),
-    pool: ['squat', 'lunge', 'glute-bridge', 'calf-raise', 'wall-sit', 'skater-jump'] },
+    pool: ['squat', 'lunge', 'glute-bridge', 'sumo-squat', 'reverse-lunge', 'side-lunge', 'calf-raise', 'wall-sit', 'skater-jump'] },
   { id: 'core', name: L('Core', 'Rumpf'), desc: L('A stable, strong midsection.', 'Eine stabile, starke Körpermitte.'),
-    pool: ['plank', 'crunch', 'glute-bridge', 'side-plank', 'superman', 'mountain-climber', 'situp'] },
+    pool: ['plank', 'crunch', 'bicycle-crunch', 'dead-bug', 'reverse-crunch', 'russian-twist', 'side-plank', 'leg-raise', 'glute-bridge', 'superman', 'mountain-climber', 'situp'] },
   { id: 'football', name: L('Football Fitness', 'Fußball-Fitness'), desc: L('Speed, agility and endurance for the pitch.', 'Schnelligkeit, Beweglichkeit und Ausdauer für den Platz.'),
     pool: ['high-knees', 'skater-jump', 'lunge', 'squat', 'calf-raise', 'mountain-climber', 'side-plank', 'burpee'] },
+  { id: 'stretch', stretch: true, name: L('Evening stretch', 'Abend-Dehnen'), desc: L('Calm stretches for back, hips and legs – great before sleep.', 'Ruhige Dehnungen für Rücken, Hüfte und Beine – super vor dem Schlafen.'),
+    pool: ['chin-to-chest', 'cat-cow', 'thread-needle', 'childs-pose', 'seated-forward-fold', 'knee-to-chest', 'figure-4', 'hamstring-stretch', 'spinal-twist', 'happy-baby', 'cobra-stretch', 'legs-up-wall'] },
   { id: 'beginner', name: L('Beginner', 'Einsteiger'), desc: L('Simple moves to build the basics.', 'Einfache Übungen für die Grundlagen.'), level: 'beginner',
     pool: ['jumping-jack', 'squat', 'incline-pushup', 'glute-bridge', 'plank', 'superman'] },
   { id: 'general', name: L('General Fitness', 'Allgemeine Fitness'), desc: L('Move well, feel good, build energy.', 'Gut bewegen, gut fühlen, Energie aufbauen.'),
@@ -81,7 +83,7 @@ export function buildWorkout(catId, profile = db.profile, minutes) {
     if (chosen.length >= 3 && total + t > budget * 1.05) continue;
     chosen.push(it);
     total += t;
-    if (chosen.length >= 8) break;
+    if (chosen.length >= (cat.stretch ? 12 : 8)) break;
   }
   // Short on time? Trim sets (min 1) before going over budget.
   while (total > budget * 1.15) {
@@ -91,11 +93,12 @@ export function buildWorkout(catId, profile = db.profile, minutes) {
   }
   // More time available? Add sets carefully (max 4 per exercise) – no extreme volumes.
   let guard = 0;
-  while (total < budget * 0.8 && guard++ < 30) {
+  while (!cat.stretch && total < budget * 0.8 && guard++ < 30) {
     const it = chosen.filter(x => x.sets < 4).sort((a, b) => a.sets - b.sets)[0];
     if (!it) break;
     it.sets++; total += setSeconds(it);
   }
+  if (cat.stretch) chosen.forEach(it => { it.ask = false; it.sets = 1; });
   const order = basePool;
   chosen.sort((a, b) => order.indexOf(a.exId) - order.indexOf(b.exId));
   return { cat: cat.id, name: cat.name, level, items: chosen, seconds: total, swapped: swapped.filter(([, b]) => chosen.some(c => c.exId === b)) };

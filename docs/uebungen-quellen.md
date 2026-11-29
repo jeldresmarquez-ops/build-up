@@ -86,3 +86,13 @@ Geprüft wurden jeweils Ausgangsposition, Haltung (Rücken/Kopf/Arme/Beine), Bew
 - **Texte:** gängige Standardbeschreibungen; anders als bei den 18 Grundübungen **nicht** einzeln gegen Quellen geprüft.
 - **Bilder:** noch keine Videos/Animationen – die App zeigt ein Platzhalterbild mit der benötigten Ausrüstung und die schriftliche Anleitung.
 - **Foto-Erkennung:** MobileNet v1 (TensorFlow.js) direkt auf dem Gerät, Schwelle 20 %. Test mit Beispielfotos (Wikipedia): Kurzhanteln 76–79 %, Langhantel 97 %, Klimmzugstange 99 %, Fußball 55 %; Kettlebell, Hütchen, Widerstandsband nicht erkannt → werden von Hand angetippt.
+
+## Weitere Übungen aus den Videos (seit 2.6.0)
+
+25 neue Übungen in `js/data/exercises-more.js`, jeweils mit Original-Video-Abschnitt (`js/data/clips.js`). Zeiten aus den YouTube-Vorschaubildern (alle 5–10 s) und den eingeblendeten Timern berechnet und in der App angespielt.
+
+- **Muscle Built q5VTW62eLok:** Hüftkreisen, Ausfallschritte rückwärts, Seitliche Ausfallschritte, Sumo-Kniebeugen, Trizeps-Dips am Boden, Schulter-Taps, Pike-Liegestütze, Beinheben, Russian Twists, Dead Bug, Anfersen, Kobra-Dehnung.
+- **RenderFit U7yaej5qf4k:** Bicycle Crunches, Reverse Crunches.
+- **RenderFit 1TlMp_uGP4k (Dehnen):** Kinn zur Brust, Katze-Kuh, Faden einfädeln, Kindhaltung, Vorbeuge im Sitzen, Knie zur Brust, Figur-4-Dehnung, Dehnung Beinrückseite, Drehdehnung im Liegen, Happy Baby, Beine an die Wand. Bei einseitigen Dehnungen zeigt das Video die erste Seite.
+- Neues Training „Abend-Dehnen“ (12 Dehnungen, ohne Bewertungsfrage); Oberkörper-, Unterkörper- und Rumpf-Training haben mehr Übungen zur Auswahl.
+- Texte: gängige Beschreibungen passend zum Video, nicht einzeln gegen Fachquellen geprüft.

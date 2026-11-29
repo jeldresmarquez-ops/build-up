@@ -30,7 +30,7 @@ function listHtml() {
       ${favEmpty ? L('Tap the heart on any exercise to save it here.', 'Tippe bei einer Übung auf das Herz, um sie hier zu speichern.') : L('Try a different search.', 'Versuche einen anderen Suchbegriff.')}</div>`;
   }
   return `<div class="card list-card">${list.map(e => `<a class="row" href="#/exercises/${e.id}">
-    <div class="row-icon">${icon(e.area === 'cardio' ? 'bolt' : e.area === 'core' ? 'target' : 'workout')}</div>
+    <div class="row-icon">${icon(e.area === 'cardio' ? 'bolt' : e.area === 'core' ? 'target' : e.area === 'mobility' ? 'moon' : 'workout')}</div>
     <div class="grow"><div class="row-title">${e.name}${db.favExercises.includes(e.id) ? ` <span class="dim">${icon('heartFill', 'ic-sm')}</span>` : ''}</div>
     <div class="row-sub">${e.muscles.slice(0, 3).join(', ')}</div></div>
     ${dots(e.difficulty)}${icon('right', 'chev')}</a>`).join('')}</div>`;
