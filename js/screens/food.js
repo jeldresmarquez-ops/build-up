@@ -113,10 +113,10 @@ function loadZXing() {
   return zxingLoading;
 }
 
-async function openScanner() {
+export async function openScanner(onCode = code => go(`food/p/${code}`), onManual = manualEntry) {
   if (!navigator.mediaDevices?.getUserMedia) {
     toast(L('Camera is not available here. Enter the barcode instead.', 'Kamera ist hier nicht verfügbar. Gib den Barcode stattdessen ein.'));
-    return manualEntry();
+    return onManual();
   }
   const el = document.createElement('div');
   el.className = 'full scanner';
@@ -141,10 +141,10 @@ async function openScanner() {
     if (stopped) return;
     navigator.vibrate?.(80);
     stop();
-    go(`food/p/${code}`);
+    onCode(code);
   };
   el.querySelector('[data-x]').onclick = stop;
-  el.querySelector('[data-type]').onclick = () => { stop(); manualEntry(); };
+  el.querySelector('[data-type]').onclick = () => { stop(); onManual(); };
 
   try {
     stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });

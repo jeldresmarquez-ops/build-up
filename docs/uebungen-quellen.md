@@ -96,3 +96,7 @@ Geprüft wurden jeweils Ausgangsposition, Haltung (Rücken/Kopf/Arme/Beine), Bew
 - **RenderFit 1TlMp_uGP4k (Dehnen):** Kinn zur Brust, Katze-Kuh, Faden einfädeln, Kindhaltung, Vorbeuge im Sitzen, Knie zur Brust, Figur-4-Dehnung, Dehnung Beinrückseite, Drehdehnung im Liegen, Happy Baby, Beine an die Wand. Bei einseitigen Dehnungen zeigt das Video die erste Seite.
 - Neues Training „Abend-Dehnen“ (12 Dehnungen, ohne Bewertungsfrage); Oberkörper-, Unterkörper- und Rumpf-Training haben mehr Übungen zur Auswahl.
 - Texte: gängige Beschreibungen passend zum Video, nicht einzeln gegen Fachquellen geprüft.
+
+## 3D-Avatar entfernt (seit 2.7.0)
+
+Auf Wunsch gibt es den 3D-Avatar nicht mehr (Dateien avatar.js, skeleton.js, moves.js, figure2d.js, animations.js, three.js und das Prüfskript wurden gelöscht). Übungen zeigen nur noch das Original-Video. Ohne Internet erscheint eine Bildkarte „Das Video braucht eine Internetverbindung“; Übungen mit Ausrüstung ohne Video zeigen das Gerät. Die älteren Abschnitte oben zu Skelett und Animationsprüfung beschreiben den früheren Stand.

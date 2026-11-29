@@ -32,7 +32,7 @@ export function mountClip(el, onFail) {
   let player = null, poll = null, failed = false;
   const fail = () => { if (failed) return; failed = true; cleanup(); onFail(); };
   const cleanup = () => { clearInterval(poll); clearTimeout(slow); try { player?.destroy(); } catch { /* gone */ } };
-  // no picture after 12 s (offline, blocked) → show the 3D avatar instead
+  // no picture after 12 s (offline, blocked) → show the picture card instead
   const slow = setTimeout(() => { if (!el.classList.contains('playing')) fail(); }, 12000);
   loadApi().then(YT => {
     if (!el.isConnected) return cleanup();

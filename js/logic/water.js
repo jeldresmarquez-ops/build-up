@@ -32,6 +32,35 @@ export function addGlass(dir = 1) {
   if (dir > 0 && before < goalMl() && next >= goalMl()) toast(L('Daily water goal reached! 💧', 'Tagesziel erreicht! 💧'));
 }
 
+// ---------- other drinks (cola, juice, coffee …) – tracked next to water ----------
+// entry: { id, name, ml, code?, kcal100?, sugar100? } (nutrition per 100 ml from a scanned product)
+export const drinksOn = k => (W().drinks || {})[k] || [];
+export const todayDrinks = () => drinksOn(dayKey(Date.now()));
+export const otherMlOn = k => drinksOn(k).reduce((t, d) => t + d.ml, 0);
+export const todayOtherMl = () => otherMlOn(dayKey(Date.now()));
+export const per = (d, key) => (d[key] == null ? null : Math.round((d[key] * d.ml) / 100));
+
+export function addDrink(entry) {
+  const w = W();
+  if (!w.drinks) w.drinks = {};
+  const k = dayKey(Date.now());
+  const item = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: entry.name.trim().slice(0, 60), ml: Math.round(entry.ml) };
+  for (const f of ['code', 'kcal100', 'sugar100']) if (entry[f] != null && entry[f] !== '') item[f] = entry[f];
+  w.drinks[k] = [...drinksOn(k), item];
+  // remember for quick re-adding (newest first, no duplicates by name)
+  w.recent = [{ ...item, id: undefined }, ...(w.recent || []).filter(r => r.name.toLowerCase() !== item.name.toLowerCase())].slice(0, 8);
+  // keep only the last 60 days
+  const keys = Object.keys(w.drinks).sort();
+  keys.slice(0, Math.max(0, keys.length - 60)).forEach(x => delete w.drinks[x]);
+  save();
+}
+
+export function removeDrink(id) {
+  const k = dayKey(Date.now());
+  W().drinks[k] = drinksOn(k).filter(d => d.id !== id);
+  save();
+}
+
 export function lastDays(n = 7) {
   return Array.from({ length: n }, (_, i) => {
     const d = new Date(); d.setDate(d.getDate() - (n - 1 - i));
