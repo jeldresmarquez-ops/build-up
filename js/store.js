@@ -22,7 +22,8 @@ const defaults = () => ({
   foods: [],
   pending: [],
   reminders: { enabled: false, time: '18:00', days: [0, 2, 4], lastFired: null, notify: false },
-  settings: { accent: 'electric', motion: true, lang: null },
+  settings: { accent: 'electric', motion: true, lang: null, theme: 'dark' },
+  challenge: null,
 });
 
 function merge(p) {

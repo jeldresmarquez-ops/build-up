@@ -5,7 +5,7 @@ import { askPermission, notificationsSupported, nextReminder, buildICS, MESSAGE 
 import { refresh } from '../router.js';
 import { resetProgression } from '../logic/progression.js';
 
-export const VERSION = '2.1.0';
+export const VERSION = '2.2.0';
 
 export function render({ page }) {
   const fn = { language, reminders, appearance, data, about }[page];
@@ -106,14 +106,20 @@ function appearance() {
   const s = db.settings;
   return {
     html: `${backBar('#/profile', L('Appearance', 'Darstellung'))}
+      <div><p class="eyebrow">${L('Mode', 'Modus')}</p>
+        <div class="theme-opts mt-sm">${[['dark', L('Dark', 'Dunkel')], ['light', L('Light', 'Hell')], ['auto', L('Automatic', 'Automatisch')]].map(([k, n]) => `<button class="theme-opt ${(s.theme || 'dark') === k ? 'on' : ''}" data-theme-opt="${k}">
+          <span class="theme-swatch ${k}"><i></i><i></i></span>${n}</button>`).join('')}</div>
+        <p class="note mt-sm">${L('Light is easier to read outside in the sun. Automatic follows your phone’s setting.', 'Hell ist draußen in der Sonne besser lesbar. Automatisch folgt der Einstellung deines Handys.')}</p></div>
       <div><p class="eyebrow">${L('Accent colour', 'Akzentfarbe')}</p>
         <div class="grid2 mt-sm">${Object.entries(ACCENTS).map(([k, a]) => `<button class="card card-tight row-flex" data-accent="${k}" style="${s.accent === k ? 'border-color:var(--text)' : ''}">
-          <span style="width:26px;height:26px;border-radius:50%;background:${a.color};flex:none"></span><span class="row-title grow">${a.name}</span>
+          <span style="width:26px;height:26px;border-radius:50%;background:${a.color};border:1px solid var(--line2);flex:none"></span><span class="row-title grow">${a.name}</span>
           ${s.accent === k ? icon('check', 'ic-sm') : ''}</button>`).join('')}</div></div>
       <div class="card list-card">${toggleRow('a-motion', L('Animations', 'Animationen'), L('Smooth transitions and effects.', 'Sanfte Übergänge und Effekte.'), s.motion !== false)}</div>
-      <p class="note">${L('BUILD UP uses a dark design for focus and comfort.', 'BUILD UP nutzt ein dunkles Design für Fokus und Komfort.')}</p>`,
+`,
     mount(view) {
       view.addEventListener('click', e => {
+        const t = e.target.closest('[data-theme-opt]');
+        if (t) { s.theme = t.dataset.themeOpt; save(); applyAppearance(); refresh(); return; }
         const b = e.target.closest('[data-accent]');
         if (!b) return;
         s.accent = b.dataset.accent; save(); applyAppearance(); refresh();

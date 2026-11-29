@@ -15,7 +15,7 @@ const RATING = { easy: () => L('Easy', 'Leicht'), hard: () => L('Hard', 'Schwer'
 export { RATING };
 
 let audio;
-function beep(times = 1) {
+export function beep(times = 1) {
   try {
     audio = audio || new (window.AudioContext || window.webkitAudioContext)();
     for (let i = 0; i < times; i++) {

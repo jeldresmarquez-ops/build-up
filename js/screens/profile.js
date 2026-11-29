@@ -41,6 +41,7 @@ export function render() {
       </div>
       <div class="card list-card">
         ${menu('#/motivation', 'quote', L('Motivation', 'Motivation'), L('Quotes, favourites and reminders', 'Zitate, Favoriten und Impulse'))}
+        ${menu('#/challenge', 'flame', L('30-day challenge', '30-Tage-Challenge'), L('A little more every day', 'Jeden Tag ein bisschen mehr'))}
         ${menu('#/sick', 'shield', L('Sick mode', 'Krank-Modus'), L('Easy plan when you are sick', 'Einfacher Plan, wenn du krank bist'))}
         ${menu('#/progress', 'chart', L('Progress', 'Fortschritt'))}
         ${menu('#/history', 'history', L('Workout history', 'Trainingsverlauf'))}
@@ -49,7 +50,7 @@ export function render() {
       <div class="card list-card">
         ${menu('#/settings/language', 'globe', L('Language', 'Sprache'), lang === 'de' ? 'Deutsch' : 'English')}
         ${menu('#/settings/reminders', 'bell', L('Notifications', 'Benachrichtigungen'), r.enabled ? `${L('On', 'An')} · ${r.time}` : L('Off', 'Aus'))}
-        ${menu('#/settings/appearance', 'appearance', L('Appearance', 'Darstellung'))}
+        ${menu('#/settings/appearance', 'appearance', L('Appearance', 'Darstellung'), L('Light, dark, colour', 'Hell, Dunkel, Farbe'))}
         ${menu('#/profile/edit', 'edit', L('Edit profile', 'Profil bearbeiten'))}
         ${menu('#/settings/data', 'data', L('Data management', 'Datenverwaltung'), L('Backup, reset, delete', 'Sichern, zurücksetzen, löschen'))}
         ${menu('#/settings/about', 'info', L('About BUILD UP', 'Über BUILD UP'))}

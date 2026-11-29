@@ -227,7 +227,7 @@ function productHtml(p) {
       ${r.incomplete && r.level !== 'unknown' ? `<p class="note mt-sm">${L('Some values are missing ({m}), so this rating may be unreliable.', 'Einige Werte fehlen ({m}), daher ist diese Bewertung evtl. ungenau.', { m: r.missing.map(m => MISSING[m]()).join(', ') })}</p>` : ''}
     </div></div>
     <div class="card">${nutritionTable(p)}</div>
-    <div><p class="eyebrow">${L('Ingredients', 'Zutaten')}</p><p class="mt-sm" style="color:#D4D4D8;font-size:14px;line-height:1.6">${p.ingredients ? esc(p.ingredients) : `<span class="dim">${L('No ingredient list available.', 'Keine Zutatenliste verfügbar.')}</span>`}</p></div>
+    <div><p class="eyebrow">${L('Ingredients', 'Zutaten')}</p><p class="mt-sm" style="color:var(--text2);font-size:14px;line-height:1.6">${p.ingredients ? esc(p.ingredients) : `<span class="dim">${L('No ingredient list available.', 'Keine Zutatenliste verfügbar.')}</span>`}</p></div>
     <p class="note">${DISCLAIMER()} ${L('Values come from Open Food Facts and may differ from the package.', 'Die Werte stammen von Open Food Facts und können von der Verpackung abweichen.')}</p>`;
 }
 

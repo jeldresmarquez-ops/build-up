@@ -10,6 +10,7 @@ import { EXPERIENCE, label } from '../data/options.js';
 import { startSession } from '../logic/session.js';
 import { go, refresh } from '../router.js';
 import { confirmEndSick } from './sick.js';
+import { challengeRow, confirmEndChallenge } from './challenge.js';
 
 function todayCard() {
   if (db.session) {
@@ -85,6 +86,7 @@ export function render() {
     ${due && due > new Date() ? `<a class="callout" href="#/settings/reminders">${icon('bell')}<span>${L('Training today at <b>{t}</b>. Time to work on yourself.', 'Heute Training um <b>{t}</b>. Zeit, an dir zu arbeiten.', { t: due.toTimeString().slice(0, 5) })}</span></a>` : ''}
     ${todayCard()}
     ${sickRow()}
+    ${challengeRow()}
     <div class="grid2">
       <a class="card tile" href="#/exercises">${icon('exercises')}<div><div class="tile-title">${L('Exercise library', 'Übungen')}</div><div class="tile-sub">${L('{n} exercises', '{n} Übungen', { n: Object.keys(EX).length })}</div></div></a>
       <a class="card tile" href="#/food">${icon('scan')}<div><div class="tile-title">${L('Food scanner', 'Food-Scanner')}</div><div class="tile-sub">${L('Scan a barcode', 'Barcode scannen')}</div></div></a>
@@ -112,6 +114,7 @@ export function render() {
     mount(view) {
       view.addEventListener('click', async e => {
         if (e.target.closest('[data-end-sick]')) { if (await confirmEndSick()) refresh(); return; }
+        if (e.target.closest('[data-end-challenge]')) { if (await confirmEndChallenge()) refresh(); return; }
         const b = e.target.closest('[data-start]');
         if (!b) return;
         startSession(buildWorkout(b.dataset.start, db.profile, Number(b.dataset.min) || undefined));

@@ -15,6 +15,7 @@ import * as motivation from './screens/motivation.js';
 import * as profile from './screens/profile.js';
 import * as settings from './screens/settings.js';
 import * as sick from './screens/sick.js';
+import * as challenge from './screens/challenge.js';
 import { startLoop } from './logic/reminders.js';
 
 const routes = [
@@ -24,6 +25,7 @@ const routes = [
   ['workout/done/:id', session.summary, 'workout'],
   ['session', session.render, null],
   ['sick', sick.render, 'workout'],
+  ['challenge', challenge.render, 'workout'],
   ['progress', progress.render, 'workout'],
   ['history', progress.history, 'workout'],
   ['exercises', exercises.list, 'exercises'],

@@ -20,7 +20,7 @@ function barChart(series, target) {
       const h = Math.max(2, H - pad - y(s.sessions));
       const x = 4 + i * bw + bw * 0.22;
       const cur = i === series.length - 1;
-      return `<rect x="${x}" y="${H - pad - h}" width="${bw * 0.56}" height="${h}" rx="4" fill="${cur ? 'var(--accent)' : s.sessions >= target ? 'var(--text)' : '#3A3A42'}"/>
+      return `<rect x="${x}" y="${H - pad - h}" width="${bw * 0.56}" height="${h}" rx="4" fill="${cur ? 'var(--accent)' : s.sessions >= target ? 'var(--text)' : 'var(--bar)'}"/>
         ${s.sessions ? `<text x="${x + bw * 0.28}" y="${H - pad - h - 5}" text-anchor="middle" style="fill:var(--muted)">${s.sessions}</text>` : ''}
         <text x="${x + bw * 0.28}" y="${H - 6}" text-anchor="middle">${s.start.getDate()}.${s.start.getMonth() + 1}</text>`;
     }).join('')}</svg>`;

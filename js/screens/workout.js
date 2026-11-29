@@ -7,6 +7,7 @@ import { MINUTES, EXPERIENCE, label } from '../data/options.js';
 import { EX } from '../data/exercises.js';
 import { go, refresh } from '../router.js';
 import { confirmEndSick } from './sick.js';
+import { challengeRow, confirmEndChallenge } from './challenge.js';
 
 let weekOffset = 0;
 
@@ -68,6 +69,7 @@ export function render() {
       <div class="grow"><p class="row-title">${L('Feeling sick?', 'Krank?')}</p>
         <p class="row-sub wrap">${L('Easy plan for your next 2 training days', 'Einfacher Plan für deine nächsten 2 Trainingstage')}</p></div>
       ${icon('right', 'chev')}</a>`}
+    ${challengeRow()}
     <div class="grid2">
       <button class="card card-tight" data-edit-days><p class="tiny muted">${L('Training days', 'Trainingstage')}</p><p class="row-title mt-sm">${db.planDays.length ? [...db.planDays].sort().map(d => DAYS[d]).join(' · ') : L('None', 'Keine')}</p></button>
       <button class="card card-tight" data-edit-time><p class="tiny muted">${L('Session length', 'Trainingsdauer')}</p><p class="row-title mt-sm">${db.profile.minutes} min</p></button>
@@ -91,6 +93,7 @@ export function render() {
         const t = e.target.closest('button');
         if (!t) return;
         if (t.matches('[data-end-sick]')) { if (await confirmEndSick()) refresh(); return; }
+        if (t.matches('[data-end-challenge]')) { if (await confirmEndChallenge()) refresh(); return; }
         if (t.dataset.week) { weekOffset = Math.min(1, weekOffset + Number(t.dataset.week)); refresh(); return; }
         if (t.dataset.day) { daySheet(plan[Number(t.dataset.day)]); return; }
         if (t.matches('[data-edit-days]')) { editDays(); return; }

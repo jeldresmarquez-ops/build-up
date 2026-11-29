@@ -68,13 +68,26 @@ export const ACCENTS = {
   mono: { name: 'Mono', color: '#F4F4F5', ink: '#0A0A0B' },
 };
 
+// pale accents are hard to read on the light background → darker shade there
+const LIGHT_ACCENT = { ice: { color: '#1F8AC9', ink: '#FFFFFF' }, mono: { color: '#0E0E11', ink: '#FFFFFF' } };
+const systemDark = window.matchMedia?.('(prefers-color-scheme: dark)');
+export const themeOf = () => {
+  const t = db.settings.theme;
+  return t === 'light' ? 'light' : t === 'auto' ? (systemDark && !systemDark.matches ? 'light' : 'dark') : 'dark';
+};
+
 export function applyAppearance() {
-  const a = ACCENTS[db.settings.accent] || ACCENTS.electric;
   const r = document.documentElement;
+  const theme = themeOf();
+  const a = (theme === 'light' && LIGHT_ACCENT[db.settings.accent]) || ACCENTS[db.settings.accent] || ACCENTS.electric;
+  r.dataset.theme = theme;
   r.style.setProperty('--accent', a.color);
   r.style.setProperty('--accent-ink', a.ink);
   r.classList.toggle('no-motion', db.settings.motion === false);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#F3F3F6' : '#08080A');
+  document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]')?.setAttribute('content', theme === 'light' ? 'default' : 'black-translucent');
 }
+systemDark?.addEventListener?.('change', () => { if (db.settings.theme === 'auto') applyAppearance(); });
 
 // ---------- dates & formatting ----------
 export const DAYS = lang === 'de' ? ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'] : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
