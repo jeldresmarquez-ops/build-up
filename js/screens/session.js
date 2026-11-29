@@ -54,7 +54,7 @@ export function render() {
     const segs = s.items.map((x, k) => `<i class="${k < s.ex ? 'done' : k === s.ex ? 'cur' : ''}"></i>`).join('');
     let main = '', actions = '';
     if (s.phase === 'feedback') {
-      const fb = (r, emoji, title, sub) => `<button class="fb-btn" data-act="fb-${r}"><span class="fb-emoji">${emoji}</span>
+      const fb = (r, ic, title, sub) => `<button class="fb-btn" data-act="fb-${r}"><span class="fb-emoji">${icon(ic)}</span>
         <span class="grow"><span class="row-title">${title}</span><span class="row-sub wrap" style="display:block">${sub}</span></span></button>`;
       const step = stepFor(it.exId);
       const more = e.type === 'time' ? `+${step}s` : `+${step}`;
@@ -64,9 +64,9 @@ export function render() {
       main = `<p class="eyebrow">${L('Exercise done', 'Übung geschafft')}</p>
         <h1 class="session-name mt-sm">${e.name}</h1>
         <p class="muted mt">${L('How was it for you?', 'Wie war es für dich?')}</p>`;
-      actions = `<div class="fb-list">${fb('easy', '💪', RATING.easy(), moreText)}
-        ${fb('hard', '😤', RATING.hard(), L('Stays the same', 'Bleibt gleich'))}
-        ${fb('help', '🤝', RATING.help(), L('Stays the same', 'Bleibt gleich'))}</div>`;
+      actions = `<div class="fb-list">${fb('easy', 'trendUp', RATING.easy(), moreText)}
+        ${fb('hard', 'flame', RATING.hard(), L('Stays the same', 'Bleibt gleich'))}
+        ${fb('help', 'lifebuoy', RATING.help(), L('Stays the same', 'Bleibt gleich'))}</div>`;
     } else if (s.phase === 'rest') {
       main = `<div class="session-fig">${figureSvg(it.exId)}</div><p class="eyebrow">${L('Rest', 'Pause')}</p>
         <div class="session-big rest" data-t="count">${Math.ceil(S.remaining(s) / 1000)}</div>

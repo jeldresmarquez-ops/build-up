@@ -55,7 +55,7 @@ export function show(done) {
     stage.innerHTML = `<div class="story-final">
       ${logo('lg')}
       <h1 class="display">${L('Your journey<br>starts now.', 'Deine Reise<br>beginnt jetzt.')}</h1>
-      <p class="tagline">TRAIN. EAT. GROW. REPEAT.</p>
+      <p class="tagline">${L('TRAIN. EAT. GROW. REPEAT.', 'TRAINIEREN. ESSEN. WACHSEN. WIEDERHOLEN.')}</p>
       <button class="btn btn-primary btn-xl btn-block" type="button" id="story-go">Let’s build up</button></div>`;
     stage.querySelector('#story-go').addEventListener('click', finish);
   }

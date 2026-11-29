@@ -1,10 +1,11 @@
 import { db, save } from '../store.js';
-import { esc, icon, emo, backBar } from '../ui.js';
+import { esc, icon, emo, backBar, confirmDialog } from '../ui.js';
 import { L } from '../i18n.js';
 import { EXERCISES, EX, AREAS, DIFFICULTY } from '../data/exercises.js';
 import { EXPERIENCE } from '../data/options.js';
 import { records, unit } from '../logic/stats.js';
-import { refresh } from '../router.js';
+import { refresh, go } from '../router.js';
+import { startSession } from '../logic/session.js';
 import { figureSvg, animateFigures, usesVideo } from '../figure.js';
 import { bonusFor } from '../logic/progression.js';
 
@@ -75,23 +76,36 @@ export function detail({ id }) {
   const levels = [['b', EXPERIENCE[0][1]], ['i', EXPERIENCE[1][1]], ['a', EXPERIENCE[2][1]]];
   return {
     html: `${backBar('#/exercises', '', `<button class="icon-btn ${fav ? 'on' : ''}" data-fav aria-label="${L('Favourite', 'Favorit')}">${icon(fav ? 'heartFill' : 'heart')}</button>`)}
-      ${media(e)}
+      <div class="ex-hero">${media(e)}</div>
       <div><div class="row-flex" style="gap:8px;flex-wrap:wrap"><span class="tag">${AREAS[e.area]}</span><span class="tag">${DIFFICULTY[e.difficulty]}</span>${e.perSide ? `<span class="tag">${L('Each side', 'Pro Seite')}</span>` : ''}</div>
         <h1 class="h1 mt">${e.name}</h1><p class="muted mt-sm">${esc(e.desc)}</p></div>
-      <div><p class="eyebrow">${L('Muscles', 'Muskeln')}</p><div class="chips mt-sm">${e.muscles.map(m => `<span class="tag tag-muscle" style="height:32px;padding:0 12px"><i></i>${m}</span>`).join('')}</div></div>
+      <div><p class="eyebrow">${L('Muscles', 'Muskeln')}</p><div class="chips mt-sm">${e.muscles.map(m => `<span class="muscle-chip"><i aria-hidden="true"></i>${esc(m)}</span>`).join('')}</div></div>
       <div><p class="eyebrow">${e.type === 'time' ? L('Suggested duration', 'Empfohlene Dauer') : L('Suggested repetitions', 'Empfohlene Wiederholungen')}</p>
-        <div class="dose mt-sm">${levels.map(([k, n]) => `<div style="${k === lv ? 'border-color:var(--text)' : ''}">
+        <div class="dose mt-sm">${levels.map(([k, n]) => `<div style="${k === lv ? 'border-color:var(--accent);background:var(--accent-softer)' : ''}">
           <div class="num">${amt(e.dose[k])}</div><div class="tiny muted">${n}</div></div>`).join('')}</div>
         <p class="note mt-sm">${L('Rest about {n} seconds between sets.', 'Etwa {n} Sekunden Pause zwischen den Sätzen.', { n: e.rest })}${e.perSide ? ' ' + L('Values are per side.', 'Werte gelten pro Seite.') : ''}</p></div>
       ${bonusFor(e.id) ? `<div class="card card-tight row-flex" style="border-color:var(--accent)"><div class="row-icon">${icon('chart')}</div><div class="grow"><p class="tiny muted">${L('Your current goal', 'Dein aktuelles Ziel')}</p>
         <p class="row-title">${amt([e.dose[lv][0], e.dose[lv][1] + bonusFor(e.id)])} <span class="muted small">· +${bonusFor(e.id)}${e.type === 'time' ? 's' : ''} ${L('from your progress', 'durch deine Steigerung')}</span></p></div></div>` : ''}
-      ${rec ? `<div class="card card-tight row-flex"><div class="row-icon">${icon('star')}</div><div class="grow"><p class="tiny muted">${L('Your best set', 'Dein bester Satz')}</p>
-        <p class="row-title">${unit(e.id, rec.best)}${rec.best > rec.first ? ` <span class="muted small">· ${L('up from {v}', 'vorher {v}', { v: unit(e.id, rec.first) })}</span>` : ''}</p></div></div>` : ''}
+      ${rec ? `<div class="card best-card"><div class="medal" aria-hidden="true">${icon('star')}</div><div class="grow">
+          <p class="eyebrow">${L('Your personal best', 'Deine Bestleistung')}</p>
+          <p class="best-val num">${unit(e.id, rec.best)}</p>
+          <p class="small muted">${rec.best > rec.first ? L('Up from {v} at the start – keep going!', 'Am Anfang waren es {v} – weiter so!', { v: unit(e.id, rec.first) }) : L('Set in {n} sessions so far.', 'Aus bisher {n} Trainings.', { n: rec.sessions })}</p></div></div>`
+        : `<div class="card best-card empty-best"><div class="medal" aria-hidden="true">${icon('star')}</div><div class="grow">
+          <p class="eyebrow">${L('Your personal best', 'Deine Bestleistung')}</p>
+          <p class="small muted mt-sm">${L('No personal best yet – train this exercise once and it shows up here.', 'Noch keine Bestleistung – trainiere die Übung einmal, dann steht sie hier.')} ${emo('💪')}</p></div></div>`}
       <div><p class="eyebrow">${L('Technique', 'Technik')}</p><ol class="steps mt-sm">${e.technique.map(t => `<li>${esc(t)}</li>`).join('')}</ol></div>
       <div><p class="eyebrow">${L('Common mistakes', 'Häufige Fehler')}</p><ul class="bullets warn mt-sm">${e.mistakes.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>
-      <div><p class="eyebrow">${L('Safety tips', 'Sicherheitstipps')}</p><ul class="bullets safe mt-sm">${e.safety.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`,
+      <div><p class="eyebrow">${L('Safety tips', 'Sicherheitstipps')}</p><ul class="bullets safe mt-sm">${e.safety.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>
+      <div class="sticky-cta"><button class="btn btn-primary btn-block btn-xl" data-train>${icon('play', 'ic-sm')} ${L('Train this exercise', 'Diese Übung trainieren')}</button></div>`,
     mount(view) {
       animateFigures(view);
+      view.classList.add('has-cta');
+      view.querySelector('[data-train]').addEventListener('click', async () => {
+        if (db.session && !(await confirmDialog({ title: L('Replace running workout?', 'Laufendes Training ersetzen?'), text: L('A workout is already running. Start this exercise instead?', 'Es läuft schon ein Training. Stattdessen diese Übung starten?'), confirm: L('Start exercise', 'Übung starten') }))) return;
+        const [sets, base] = e.dose[lv];
+        startSession({ cat: 'single', name: e.name, level: db.profile.experience, items: [{ exId: e.id, sets, target: base + bonusFor(e.id), rest: e.rest }] });
+        go('session');
+      });
       view.querySelector('[data-fav]').addEventListener('click', () => {
         db.favExercises = fav ? db.favExercises.filter(x => x !== e.id) : [...db.favExercises, e.id];
         save(); refresh();

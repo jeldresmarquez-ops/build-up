@@ -81,7 +81,7 @@ export function render() {
       <div class="stack-sm">${CATEGORIES.filter(c => !c.dynamic || hasUsefulGear()).map(c => {
         const w = buildWorkout(c.id);
         return `<a class="card card-tight row-flex" href="#/workout/c/${c.id}">
-          <div class="grow"><p class="row-title">${c.dynamic ? '🏋️ ' : ''}${c.name}</p><p class="row-sub">${esc(c.desc)}</p></div>
+          <div class="grow"><p class="row-title">${c.name}</p><p class="row-sub">${esc(c.desc)}</p></div>
           <span class="tag">${fmtMin(w.seconds)}</span></a>`;
       }).join('')}</div></div>
     <div class="grid2">

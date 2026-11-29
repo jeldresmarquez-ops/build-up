@@ -1,5 +1,5 @@
 import { db } from '../store.js';
-import { esc, icon, emo, backBar, ring, fmtMin, fmtDate, relDay, confirmDialog } from '../ui.js';
+import { esc, icon, emo, backBar, ring, fmtMin, fmtDate, relDay, confirmDialog, DAYS } from '../ui.js';
 import { L } from '../i18n.js';
 import { nameOf } from '../logic/plan.js';
 import * as St from '../logic/stats.js';
@@ -9,6 +9,38 @@ import { refresh } from '../router.js';
 import { levelCard } from './cards.js';
 
 let period = 7;
+let monthOffset = 0;
+
+// Month grid like an activity chart: each training day fills in your colour (3 shades by minutes).
+function monthCalendar() {
+  const now = new Date();
+  const first = new Date(now.getFullYear(), now.getMonth() + monthOffset, 1);
+  const days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+  const lead = (first.getDay() + 6) % 7; // Monday first
+  const mins = {};
+  for (const h of db.history) {
+    const d = new Date(h.start);
+    if (d.getFullYear() === first.getFullYear() && d.getMonth() === first.getMonth()) mins[d.getDate()] = (mins[d.getDate()] || 0) + (h.dur || 0) / 60;
+  }
+  const count = db.history.filter(h => { const d = new Date(h.start); return d.getFullYear() === first.getFullYear() && d.getMonth() === first.getMonth(); }).length;
+  const lvl = m => (!m ? 0 : m < 15 ? 1 : m < 30 ? 2 : 3);
+  const today = now.getMonth() === first.getMonth() && now.getFullYear() === first.getFullYear() ? now.getDate() : 0;
+  const title = first.toLocaleDateString(L('en-GB', 'de-DE'), { month: 'long', year: 'numeric' });
+  const cells = [...Array(lead).fill('<span class="mc-cell pad"></span>'),
+    ...Array.from({ length: days }, (_, i) => {
+      const d = i + 1, m = Math.round(mins[d] || 0), future = today && d > today || monthOffset > 0;
+      const label = m ? L('{d}: trained {m} min', '{d}.: {m} Min. trainiert', { d, m }) : L('{d}: no workout', '{d}.: kein Training', { d });
+      return `<span class="mc-cell lv${lvl(m)}${d === today ? ' today' : ''}${future ? ' future' : ''}" style="--i:${i}" role="img" aria-label="${label}">${d}</span>`;
+    })];
+  return `<div class="card month-cal">
+    <div class="between"><div><p class="eyebrow">${L('Training calendar', 'Trainings-Kalender')}</p><p class="h3 mt-sm" style="text-transform:capitalize">${title}</p></div>
+      <div class="row-flex" style="gap:0"><button class="icon-btn" data-month="-1" aria-label="${L('Previous month', 'Vorheriger Monat')}">${icon('left', 'ic-sm')}</button>
+        <button class="icon-btn" data-month="1" aria-label="${L('Next month', 'Nächster Monat')}" ${monthOffset >= 0 ? 'disabled style="opacity:.3"' : ''}>${icon('right', 'ic-sm')}</button></div></div>
+    <div class="mc-head mt" aria-hidden="true">${DAYS.map(d => `<span>${d.slice(0, 2)}</span>`).join('')}</div>
+    <div class="mc-grid mt-sm">${cells.join('')}</div>
+    <div class="between mt"><p class="tiny muted">${count === 1 ? L('1 workout this month', '1 Training in diesem Monat') : L('{n} workouts this month', '{n} Trainings in diesem Monat', { n: count })}</p>
+      <p class="mc-legend tiny muted" aria-hidden="true">${L('less', 'weniger')} <i class="lv0"></i><i class="lv1"></i><i class="lv2"></i><i class="lv3"></i> ${L('more', 'mehr')}</p></div></div>`;
+}
 
 function barChart(series, target) {
   const W = 320, H = 150, pad = 22, bw = (W - 8) / series.length;
@@ -21,7 +53,7 @@ function barChart(series, target) {
       const h = Math.max(2, H - pad - y(s.sessions));
       const x = 4 + i * bw + bw * 0.22;
       const cur = i === series.length - 1;
-      return `<rect x="${x}" y="${H - pad - h}" width="${bw * 0.56}" height="${h}" rx="4" fill="${cur ? 'var(--accent)' : s.sessions >= target ? 'var(--text)' : 'var(--bar)'}"/>
+      return `<rect class="cb" style="--i:${i}" x="${x}" y="${H - pad - h}" width="${bw * 0.56}" height="${h}" rx="4" fill="${cur ? 'var(--accent)' : s.sessions >= target ? 'var(--text)' : 'var(--bar)'}"/>
         ${s.sessions ? `<text x="${x + bw * 0.28}" y="${H - pad - h - 5}" text-anchor="middle" style="fill:var(--muted)">${s.sessions}</text>` : ''}
         <text x="${x + bw * 0.28}" y="${H - 6}" text-anchor="middle">${s.start.getDate()}.${s.start.getMonth() + 1}</text>`;
     }).join('')}</svg>`;
@@ -62,6 +94,7 @@ export function render() {
         <div class="stat"><div class="num">${Math.round(t.seconds / 60)}</div><div class="tiny">${L('Minutes', 'Minuten')}</div></div>
         <div class="stat"><div class="num">${St.weekStreak()}</div><div class="tiny">${L('Week streak', 'Wochen in Folge')}</div></div>
       </div>
+      ${monthCalendar()}
       <div class="card between">
         <div><p class="eyebrow">${L('Consistency · 4 weeks', 'Beständigkeit · 4 Wochen')}</p><p class="h2 mt-sm">${L('{p}% of plan', '{p}% vom Plan', { p: Math.round(cons * 100) })}</p>
           <p class="muted small mt-sm">${consText}</p></div>
@@ -76,17 +109,20 @@ export function render() {
           <div class="row"><div class="grow"><div class="row-title">${L('Sets completed', 'Geschaffte Sätze')}</div><div class="row-sub">${L('previous: {v}', 'vorher: {v}', { v: prev.sets })}</div></div><span class="num" style="font-size:22px">${cur.sets}</span>${delta(cur.sets, prev.sets)}</div>
         </div></div>
       <div><div class="section-title"><h3 class="h3">${L('Personal records', 'Persönliche Rekorde')}</h3></div>
-        ${recs.length ? `<div class="card list-card">${recs.map(r => `<a class="row" href="#/exercises/${r.exId}">
-            <div class="grow"><div class="row-title">${EX[r.exId].name}</div>
-            <div class="row-sub">${r.best > r.first ? L('Started at {v} · +{d}', 'Start bei {v} · +{d}', { v: St.unit(r.exId, r.first), d: r.best - r.first }) : L('{n} sessions', '{n} Trainings', { n: r.sessions })} · ${relDay(r.bestAt)}</div></div>
-            <span class="num" style="font-size:22px">${St.unit(r.exId, r.best)}</span></a>`).join('')}</div>`
+        ${recs.length ? `<div class="medals">${recs.map((r, i) => `<a class="card medal-card" href="#/exercises/${r.exId}" style="--i:${i}">
+            <div class="medal" aria-hidden="true">${icon('star')}</div>
+            <p class="num medal-val">${St.unit(r.exId, r.best)}</p>
+            <p class="medal-name">${EX[r.exId].name}</p>
+            <p class="tiny muted">${r.best > r.first ? L('+{d} since the start', '+{d} seit dem Start', { d: St.unit(r.exId, r.best - r.first) }) : L('{n} sessions', '{n} Trainings', { n: r.sessions })} · ${relDay(r.bestAt)}</p></a>`).join('')}</div>`
           : `<p class="muted small">${L('Records appear after your first tracked workout.', 'Rekorde erscheinen nach deinem ersten erfassten Training.')}</p>`}</div>
       <a class="btn btn-ghost btn-block" href="#/history">${icon('history', 'ic-sm')} ${L('Workout history', 'Trainingsverlauf')}</a>
       <p class="note center">${L('BUILD UP compares you only with yourself.', 'BUILD UP vergleicht dich nur mit dir selbst.')}</p>`,
     mount(view) {
       view.addEventListener('click', e => {
         const b = e.target.closest('[data-p]');
-        if (b) { period = Number(b.dataset.p); refresh(); }
+        if (b) { period = Number(b.dataset.p); refresh(); return; }
+        const m = e.target.closest('[data-month]');
+        if (m && !m.disabled) { monthOffset = Math.min(0, monthOffset + Number(m.dataset.month)); refresh(); }
       });
     },
   };

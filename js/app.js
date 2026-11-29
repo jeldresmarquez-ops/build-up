@@ -1,5 +1,5 @@
 import { db } from './store.js';
-import { applyAppearance } from './ui.js';
+import { applyAppearance, animateRings } from './ui.js';
 import { L } from './i18n.js';
 import { setRenderer, setNavigator, currentPath } from './router.js';
 import { initNav, go as navGo, selectTab, clearNav } from './nav.js';
@@ -97,6 +97,7 @@ function render({ soft = false, scroll = 0 } = {}) {
     const c = res.mount?.(view);
     if (typeof c === 'function') cleanup = c;
   } catch (err) { console.error(err); }
+  animateRings(view);
 }
 
 function startShell() {

@@ -290,7 +290,7 @@ input[type="time"].input { color-scheme: dark; }
 .ring svg { width: 100%; height: 100%; }
 .ring circle { fill: none; }
 .ring-bg { stroke: var(--line2); }
-.ring-fg { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset .8s var(--ease); }
+.ring-fg { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset .4s var(--ease); }
 .ring span { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-weight: 700; font-size: 18px; }
 .bar { height: 6px; border-radius: 3px; background: var(--line2); overflow: hidden; }
 .bar > i { display: block; height: 100%; background: var(--accent); border-radius: 3px; transition: width .6s var(--ease); }
@@ -713,3 +713,121 @@ a.card:active, button.card:active { background: var(--accent-softer); }
 .level-card .bar, .backup-card .bar { height: 8px; border-radius: 4px; }
 .celebrate { animation: celebrate .7s var(--ease) both; }
 @keyframes celebrate { 0% { transform: scale(1); } 30% { transform: scale(1.18); box-shadow: 0 0 0 22px var(--accent-glow); } 100% { transform: scale(1); } }
+
+/* v3.0 – home ring strip */
+.ring-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.rs { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 6px 12px; border-radius: var(--r); background: var(--card); border: 1px solid var(--line); text-align: center; min-width: 0; }
+.rs-link { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.rs .ring span { font-family: var(--display); font-weight: 700; font-size: 20px; }
+.rs .ring small { font-size: 12px; color: var(--muted); font-weight: 600; }
+.rs b { font-size: 13px; font-weight: 600; margin-top: 4px; }
+.rs > span { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.rs-add { display: inline-flex; align-items: center; gap: 3px; height: 36px; padding: 0 12px; margin-top: 2px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: 12px; font-weight: 700; }
+.rs-add .ic { width: 14px; height: 14px; stroke-width: 2.4; }
+.rs .rl { font-style: normal; display: inline-flex; align-items: baseline; gap: 1px; }
+
+/* v3.0 – skeleton placeholders (js/skeleton.js) */
+.sk { display: block; position: relative; overflow: hidden; background: var(--card2); border-radius: 8px; }
+.sk::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--text) 7%, transparent), transparent);
+  animation: sk-shimmer 1.3s ease-in-out infinite; }
+@keyframes sk-shimmer { to { transform: translateX(100%); } }
+.sk-line { border-radius: 6px; }
+.sk-block { border-radius: var(--r-sm); width: 100%; }
+.sk-row { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.sk-row:last-child { border-bottom: 0; }
+.sk-thumb { width: 52px; height: 52px; border-radius: 12px; flex: none; }
+.sk-lines { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+.sk-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.sk-fill { position: absolute; inset: 0; z-index: 1; border-radius: 0; pointer-events: none; transition: opacity .25s ease; }
+.clip.playing .sk-fill { opacity: 0; }
+.sk-reveal { animation: sk-in .25s ease both; }
+@keyframes sk-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.sk-img { background: var(--card2); transition: background-color .25s ease; }
+.sk-img.loaded { background: #fff; }
+.scan-wait { position: absolute; inset: 0; background: linear-gradient(90deg, #111 0%, #1c1c20 50%, #111 100%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; transition: opacity .25s ease; }
+.scanner.live .scan-wait { opacity: 0; pointer-events: none; }
+.scanner:not(.live) .scan-frame { animation: sk-pulse 1.2s ease-in-out infinite; }
+@keyframes sk-pulse { 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) {
+  .sk::after, .scan-wait, .scanner:not(.live) .scan-frame { animation: none; }
+  .sk-reveal { animation: none; }
+}
+html.no-motion .sk::after { animation: none; }
+.scan-wait { z-index: 1; } .scanner .scan-frame { z-index: 2; } .scanner .scan-ui { z-index: 3; }
+
+/* v3.0 – exercise page */
+.ex-hero { margin: -6px -20px 0; }
+.ex-hero .media { border-radius: 0; }
+.muscle-chip { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 13px; border-radius: 999px; background: var(--accent-soft); border: 1px solid var(--accent-line); font-size: 13px; font-weight: 600; }
+.muscle-chip i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+.best-card { display: flex; gap: 16px; align-items: center; border-color: var(--accent-line); background: linear-gradient(135deg, var(--accent-soft), var(--card) 70%); }
+.best-val { font-size: 34px; line-height: 1.05; margin-top: 4px; }
+.empty-best { background: var(--card); border-style: dashed; }
+.medal { width: 52px; height: 52px; border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); box-shadow: 0 0 0 5px var(--accent-glow); }
+.medal .ic { width: 24px; height: 24px; fill: currentColor; }
+.empty-best .medal { background: var(--card2); color: var(--dim); box-shadow: none; }
+.empty-best .medal .ic { fill: none; }
+.sticky-cta { position: fixed; left: 0; right: 0; bottom: calc(var(--nav) + var(--sb)); z-index: 15; max-width: 560px; margin: 0 auto; padding: 14px 20px 12px; background: linear-gradient(transparent, var(--bg) 38%); }
+.view.has-cta { padding-bottom: calc(var(--nav) + var(--sb) + 110px); }
+.tabbar.hidden ~ .sticky-cta, .tabbar.tucked ~ .sticky-cta { bottom: var(--sb); }
+
+/* v3.0 – progress: growing bars, month calendar, medals */
+.chart .cb { transform-box: fill-box; transform-origin: 50% 100%; animation: grow-up .4s var(--ease) both; animation-delay: calc(var(--i) * 35ms); }
+@keyframes grow-up { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.wc-bar i { transform-origin: 50% 100%; animation: grow-up .4s var(--ease) both; }
+.mc-head, .mc-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.mc-head span { text-align: center; font-size: 11px; color: var(--muted); font-weight: 600; }
+.mc-cell { aspect-ratio: 1; border-radius: 9px; display: grid; place-items: center; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--card2); }
+.mc-cell.pad { background: transparent; }
+.mc-cell.lv1 { background: color-mix(in srgb, var(--accent) 35%, var(--card2)); color: var(--text); }
+.mc-cell.lv2 { background: color-mix(in srgb, var(--accent) 65%, var(--card2)); color: var(--text); }
+.mc-cell.lv3 { background: var(--accent); color: var(--accent-ink); }
+.mc-cell.lv1, .mc-cell.lv2, .mc-cell.lv3 { animation: mc-pop .3s var(--ease) both; animation-delay: calc(var(--i) * 12ms); }
+.mc-cell.today { box-shadow: inset 0 0 0 2px var(--accent); }
+.mc-cell.future { opacity: .45; }
+@keyframes mc-pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.mc-legend { display: inline-flex; align-items: center; gap: 4px; }
+.mc-legend i { width: 11px; height: 11px; border-radius: 3px; background: var(--card2); display: inline-block; }
+.mc-legend i.lv1 { background: color-mix(in srgb, var(--accent) 35%, var(--card2)); }
+.mc-legend i.lv2 { background: color-mix(in srgb, var(--accent) 65%, var(--card2)); }
+.mc-legend i.lv3 { background: var(--accent); }
+.medals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.medal-card { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; border-color: var(--accent-line); background: linear-gradient(160deg, var(--accent-soft), var(--card) 75%); animation: rise .35s var(--ease) both; animation-delay: calc(var(--i) * 40ms); }
+.medal-card .medal { width: 40px; height: 40px; margin-bottom: 6px; }
+.medal-card .medal .ic { width: 20px; height: 20px; }
+.medal-val { font-size: 28px; line-height: 1; }
+.medal-name { font-weight: 600; font-size: 14px; line-height: 1.3; max-width: 100%; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) {
+  .chart .cb, .wc-bar i, .mc-cell, .medal-card { animation: none !important; }
+}
+/* v3.0 – line icons instead of emoji */
+.gear-ic { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); flex: none; }
+.gear-ic .ic { width: 22px; height: 22px; }
+.gear-tile.on .gear-ic { background: var(--accent); color: var(--accent-ink); }
+.fig-ph-ic { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); margin-bottom: 6px; }
+.fig-ph-ic .ic { width: 32px; height: 32px; }
+.session-fig .fig-ph-ic, .sheet-fig .fig-ph-ic { width: 52px; height: 52px; }
+.fb-btn .fb-emoji { color: var(--accent); background: var(--accent-soft); }
+.chip .ic-sm { width: 16px; height: 16px; }
+
+/* v3.0 – micro-interactions (all switched off with "reduce motion") */
+a.card, button.card, .chip, .rs, a.row, button.row, label.row, .opt, .fb-btn, .gear-tile, .swatch, .medal-card, .cal-day, .icon-btn, .rs-add, .seg button, .daypick button { transition: transform .15s var(--ease), background-color .2s, border-color .2s, color .2s; }
+a.card:active, button.card:active, .rs:active, .medal-card:active, .opt:active, .fb-btn:active, .gear-tile:active { transform: scale(.97); }
+.chip:active, .rs-add:active, .seg button:active, .daypick button:active, .cal-day:active, .icon-btn:active { transform: scale(.94); }
+a.row:active, button.row:active, label.row:active { transform: scale(.985); }
+/* check marks draw themselves */
+.ic.draw path, .opt.on .opt-check .ic path, .check-badge .ic path, .gear-check .ic path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .35s .05s var(--ease) forwards; }
+.check-badge .ic path { animation-delay: .25s; animation-duration: .4s; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  a.card:active, button.card:active, .rs:active, .medal-card:active, .opt:active, .fb-btn:active, .gear-tile:active,
+  .chip:active, .rs-add:active, .seg button:active, .daypick button:active, .cal-day:active, .icon-btn:active,
+  a.row:active, button.row:active, label.row:active { transform: none; }
+  .ic.draw path, .opt.on .opt-check .ic path, .check-badge .ic path, .gear-check .ic path { animation: none; stroke-dashoffset: 0; }
+  .ring-fg { transition: none; }
+  .check-badge, .celebrate, .win, .tab-icon.pop .tab-ic.on { animation: none !important; }
+}
+html.no-motion .ic.draw path, html.no-motion .opt.on .opt-check .ic path, html.no-motion .check-badge .ic path, html.no-motion .gear-check .ic path { stroke-dashoffset: 0; }
+html.no-motion .ring-fg { transition: none; }
+.ic-xs { width: 11px; height: 11px; vertical-align: -1px; } .clip-src { display: inline-flex; align-items: center; gap: 4px; }

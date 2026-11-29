@@ -85,7 +85,8 @@ export async function search(q) {
   try {
     res = await timeoutFetch(url, 15000);
   } catch {
-    throw Object.assign(new Error('offline'), { kind: 'network' });
+    // the search server is sometimes overloaded (no CORS header on its error page) – only say "offline" when we are
+    throw Object.assign(new Error('offline'), { kind: navigator.onLine === false ? 'network' : 'server' });
   }
   if (!res.ok) throw Object.assign(new Error('server'), { kind: 'server' });
   const data = await res.json();

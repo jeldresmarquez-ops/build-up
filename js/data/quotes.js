@@ -1,5 +1,5 @@
 // BUILD UP quote collection.
-// Exact wording as provided. Sources are unverified – no authors are attributed.
+// English: exact wording as provided. German: natural translations (QUOTES_DE). No authors are attributed.
 export const QUOTES = [
   'If you want to be the best, you have to do more than everyone else.',
   'Once you get serious about your goals, you will lose a lot of friends. That’s why a bus has 50 seats, but a Lambo only has 2.',
@@ -21,6 +21,30 @@ export const QUOTES = [
   'The best feeling is knowing you will comeback stronger.',
   'You’ve chosen this path. Now finish it.',
   'Reminder: Only ego will help you to achieve more than your potential.',
+];
+
+// German versions – same order (favourites are stored by position).
+export const QUOTES_DE = [
+  'Wenn du der Beste sein willst, musst du mehr tun als alle anderen.',
+  'Wenn du deine Ziele ernst nimmst, verlierst du einige Freunde. Ein Bus hat 50 Plätze – ein Lambo nur zwei.',
+  'Manchmal musst du deine Dame opfern, um das Spiel zu gewinnen.',
+  'Dieses Gefühl, wenn sie dich hassen – aber trotzdem ständig dein Profil anschauen.',
+  'Hab keine Angst, allein zu sein. Die Sonne ist auch allein – und scheint trotzdem jeden Tag.',
+  'Brich keine Herzen. Brich das Ego derer, die glauben, sie wären besser als du.',
+  'Nenn mich verrückt, aber ich hole mir alles, was ich in diesem Leben will.',
+  'Die hinter deinem Rücken reden, schauen dir meistens am genauesten zu.',
+  'Gewinner warten nicht auf Motivation – sie erschaffen sie.',
+  'Kein Glück. Nur harte Arbeit und Disziplin.',
+  'Denk immer dran: Du gewinnst nur, wenn dein Kopf stärker ist als deine Gefühle …',
+  'Nichts fühlt sich besser an, als zuzusehen, wie du Schritt für Schritt die beste Version von dir wirst.',
+  'Mach es allein. Bleib leise. Arbeite weiter.',
+  'Normal geboren. Gezwungen, der Beste zu sein.',
+  'Lass dir von niemandem, der nie in deinen Schuhen gelaufen ist, erklären, wie du sie binden sollst.',
+  'Eine Legende hat mal gesagt: Leide jetzt – und lebe später wie ein Champion.',
+  'Nicht mit Talent gesegnet, aber mit Hunger.',
+  'Das beste Gefühl: zu wissen, dass du stärker zurückkommst.',
+  'Du hast diesen Weg gewählt. Jetzt geh ihn zu Ende.',
+  'Denk dran: Nur dein Ego bringt dich über dein Potenzial hinaus.',
 ];
 
 import { lang } from '../i18n.js';

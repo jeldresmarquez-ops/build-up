@@ -54,7 +54,7 @@ export function render() {
           <button class="icon-btn" data-step="1" aria-label="${L('Next', 'Weiter')}">${icon('right')}</button>
         </div></div>
       <p class="note">${lang === 'de'
-        ? 'Die Zitate werden im englischen Originalwortlaut gezeigt. Ihre Quellen sind nicht bestätigt, daher werden keine Autoren genannt.'
+        ? 'Die Zitate sind ins Deutsche übertragen. Ihre Quellen sind nicht bestätigt, daher werden keine Autoren genannt.'
         : 'Sources of these quotes are unverified, so no authors are shown.'}</p>
       <div class="seg">${[['all', L('All quotes', 'Alle Zitate')], ['fav', L('Favourites', 'Favoriten')], ['msg', L('Reminders', 'Impulse')]].map(([k, n]) => `<button class="${tab === k ? 'on' : ''}" data-tab="${k}">${n}</button>`).join('')}</div>
       ${tab === 'msg' ? reminderSection() : quoteList()}

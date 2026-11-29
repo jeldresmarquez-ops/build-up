@@ -4,6 +4,7 @@ import { L } from '../i18n.js';
 import * as F from '../logic/food.js';
 import { go, refresh } from '../router.js';
 import { waterCard } from './water.js';
+import { skList, skProduct } from '../skeleton.js';
 
 let lastQuery = '';
 let lastResults = null;
@@ -17,21 +18,21 @@ const kcalText = p => p.n.kcal !== null ? `${F.fmtN(p.n.kcal)} kcal` : p.n.kj !=
 function productRow(p) {
   const r = F.rate(p);
   return `<a class="row" href="#/food/p/${encodeURIComponent(p.code)}">
-    ${p.thumb ? `<img class="row-thumb" src="${esc(p.thumb)}" alt="" loading="lazy" onerror="this.outerHTML='<div class=&quot;row-thumb empty&quot;></div>'">` : `<div class="row-thumb empty">${icon('food')}</div>`}
+    ${p.thumb ? `<img class="row-thumb sk-img" src="${esc(p.thumb)}" alt="" loading="lazy" onload="this.classList.add('loaded')" onerror="this.outerHTML='<div class=&quot;row-thumb empty&quot;></div>'">` : `<div class="row-thumb empty">${icon('food')}</div>`}
     <div class="grow"><div class="row-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.name)}</div>
       <div class="row-sub">${esc(p.brand || L('Unknown brand', 'Unbekannte Marke'))} · ${kcalText(p)} / 100 ${p.liquid ? 'ml' : 'g'}</div></div>
     <span class="dot lv-${r.level}" title="${esc(r.label)}"></span></a>`;
 }
 
 function resultsHtml() {
-  if (lastResults === 'loading') return `<div class="stack-sm">${[1, 2, 3].map(() => '<div class="skeleton" style="height:68px"></div>').join('')}</div>`;
+  if (lastResults === 'loading') return `<p class="eyebrow">${L('Searching …', 'Suche läuft …')}</p><div class="mt-sm">${skList(4)}</div>`;
   if (lastResults?.error) {
     return `<div class="card empty">${icon('info')}<b>${lastResults.error === 'network' ? L('You seem to be offline', 'Du scheinst offline zu sein') + ' ' + emo('📶') : L('Search is unavailable right now', 'Die Suche ist gerade nicht verfügbar')}</b>
       ${L('The food database could not be reached. Your saved products still work.', 'Die Lebensmittel-Datenbank ist nicht erreichbar. Deine gespeicherten Produkte funktionieren weiterhin.')}<div class="mt"><button class="btn btn-ghost btn-sm" data-retry>${L('Try again', 'Erneut versuchen')}</button></div></div>`;
   }
   if (Array.isArray(lastResults)) {
     if (!lastResults.length) return `<div class="card empty">${icon('search')}<b>${L('No products found', 'Keine Produkte gefunden')} ${emo('🔍')}</b>${L('Try a different name or brand.', 'Versuche einen anderen Namen oder eine andere Marke.')}</div>`;
-    return `<p class="eyebrow">${L('Results for “{q}”', 'Ergebnisse für „{q}“', { q: esc(lastQuery) })}</p><div class="card list-card mt-sm">${lastResults.map(productRow).join('')}</div>`;
+    return `<div class="sk-reveal"><p class="eyebrow">${L('Results for “{q}”', 'Ergebnisse für „{q}“', { q: esc(lastQuery) })}</p><div class="card list-card mt-sm">${lastResults.map(productRow).join('')}</div></div>`;
   }
   return '';
 }
@@ -120,7 +121,7 @@ export async function openScanner(onCode = code => go(`food/p/${code}`), onManua
   }
   const el = document.createElement('div');
   el.className = 'full scanner';
-  el.innerHTML = `<video playsinline muted autoplay></video><div class="scan-frame"></div>
+  el.innerHTML = `<div class="scan-wait" aria-hidden="true"></div><video playsinline muted autoplay></video><div class="scan-frame"></div>
     <div class="scan-ui"><div class="between"><button class="icon-btn" data-x aria-label="${L('Close', 'Schließen')}" style="background:rgba(0,0,0,.4)">${icon('x')}</button>
       <span></span></div>
       <div class="stack"><p class="scan-msg" data-msg>${L('Starting camera…', 'Kamera startet…')}</p>
@@ -156,6 +157,7 @@ export async function openScanner(onCode = code => go(`food/p/${code}`), onManua
   }
   if (stopped) { stream.getTracks().forEach(t => t.stop()); return; }
   video.srcObject = stream;
+  video.addEventListener('playing', () => el.classList.add('live'), { once: true });
   try { await video.play(); } catch { /* autoplay handled by attribute */ }
   msg.textContent = L('Point the camera at the barcode', 'Halte die Kamera auf den Barcode');
 
@@ -220,7 +222,7 @@ function productHtml(p) {
   const r = F.rate(p);
   const saved = db.foods.some(f => f.code === p.code);
   return `${backBar('#/food', '', saved ? `<button class="icon-btn" data-forget aria-label="${L('Remove from history', 'Aus Verlauf entfernen')}">${icon('trash', 'ic-sm')}</button>` : '')}
-    ${p.image ? `<img class="product-img" src="${esc(p.image)}" alt="${esc(p.name)}" onerror="this.remove()">` : ''}
+    ${p.image ? `<img class="product-img sk-img" src="${esc(p.image)}" alt="${esc(p.name)}" onload="this.classList.add('loaded')" onerror="this.remove()">` : ''}
     <div><p class="eyebrow">${esc(p.brand || L('Unknown brand', 'Unbekannte Marke'))}${p.quantity ? ` · ${esc(p.quantity)}` : ''}</p>
       <h1 class="h2 mt-sm" style="text-transform:none;font-size:30px">${esc(p.name)}</h1><p class="tiny dim mt-sm">Barcode ${esc(p.code)}</p></div>
     <div class="rate lv-${r.level}"><span class="rate-dot"></span><div class="grow">
@@ -241,8 +243,7 @@ export function product({ code }) {
     return { html: productHtml(known), mount: bindProduct(known) };
   }
   return {
-    html: `${backBar('#/food', '')}<div class="stack" id="prod"><div class="skeleton" style="height:240px"></div>
-      <div class="skeleton" style="height:28px;width:70%"></div><div class="skeleton" style="height:90px"></div><p class="muted small center">${L('Looking up {c}…', 'Suche {c}…', { c: esc(c) })}</p></div>`,
+    html: `${backBar('#/food', '')}<div class="stack" id="prod">${skProduct()}<p class="muted small center" role="status">${L('Looking up {c}…', 'Suche {c}…', { c: esc(c) })}</p></div>`,
     async mount(view) {
       const box = view.querySelector('#prod');
       try {

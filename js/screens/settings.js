@@ -8,7 +8,7 @@ import { REMIND_TIMES } from './onboarding.js';
 import { exportBackup } from '../logic/milestones.js';
 import { resetProgression } from '../logic/progression.js';
 
-export const VERSION = '2.9.0';
+export const VERSION = '3.0.0';
 
 export function render({ page }) {
   const fn = { language, reminders, appearance, data, about }[page];
@@ -27,7 +27,7 @@ function language() {
     html: `${backBar('#/profile', L('Language', 'Sprache'))}
       <p class="muted">${L('Choose the language for the whole app.', 'Wähle die Sprache für die ganze App.')}</p>
       <div>${opt('en', 'English', 'Englisch')}${opt('de', 'Deutsch', 'German')}</div>
-      <p class="note">${L('Your motivational quotes stay in their original English wording.', 'Deine Motivationszitate bleiben im englischen Originalwortlaut.')}</p>`,
+      <p class="note">${L('Motivational quotes are shown in the language you choose.', 'Motivationszitate erscheinen in der Sprache, die du wählst.')}</p>`,
     mount(view) {
       view.addEventListener('click', e => {
         const b = e.target.closest('[data-lang]');
@@ -195,7 +195,7 @@ function data() {
 function about() {
   return {
     html: `${backBar('#/profile', L('About', 'Über'))}
-      <div class="center mt">${logo('lg')}<p class="h2 mt">Become better.</p><p class="tagline mt-sm">TRAIN. EAT. GROW. REPEAT.</p></div>
+      <div class="center mt">${logo('lg')}<p class="h2 mt">${L('Become better.', 'Werde besser.')}</p><p class="tagline mt-sm">${L('TRAIN. EAT. GROW. REPEAT.', 'TRAINIEREN. ESSEN. WACHSEN. WIEDERHOLEN.')}</p></div>
       <div class="card"><p class="muted">${L('BUILD UP is about building yourself up – physically, mentally and through discipline. One workout, one healthy choice, one better decision at a time.', 'Bei BUILD UP geht es darum, dich selbst aufzubauen – körperlich, mental und durch Disziplin. Ein Training, eine gesunde Entscheidung, eine bessere Wahl nach der anderen.')}</p></div>
       <div class="card list-card">
         <div class="row"><div class="grow"><div class="row-title">${L('Version', 'Version')}</div></div><span class="muted">${VERSION}</span></div>

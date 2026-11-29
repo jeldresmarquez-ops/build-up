@@ -12,7 +12,7 @@ const P = {
   profile: '<circle cx="12" cy="8" r="4"/><path d="M4 20.5c1.5-3.8 4.5-5.5 8-5.5s6.5 1.7 8 5.5"/>',
   play: '<path d="M7.5 4.8v14.4L19 12z" fill="currentColor" stroke="none"/>',
   pause: '<rect x="6.5" y="5" width="3.6" height="14" rx="1" fill="currentColor" stroke="none"/><rect x="13.9" y="5" width="3.6" height="14" rx="1" fill="currentColor" stroke="none"/>',
-  check: '<path d="M4.5 12.5 9.5 17.5 19.5 6.5"/>',
+  check: '<path pathLength="1" d="M4.5 12.5 9.5 17.5 19.5 6.5"/>',
   right: '<path d="m9 5 7 7-7 7"/>',
   left: '<path d="m15 5-7 7 7 7"/>',
   search: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
@@ -48,6 +48,19 @@ const P = {
   keyboard: '<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.1M9.5 10h.1M13 10h.1M16.5 10h1M6 14h12"/>',
   globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.3 3.5 5.1 3.5 8.5s-1.2 6.2-3.5 8.5c-2.3-2.3-3.5-5.1-3.5-8.5s1.2-6.2 3.5-8.5Z"/>',
   drop: '<path d="M12 3.5c-3 3.8-6 7.3-6 10.8a6 6 0 0 0 12 0c0-3.5-3-7-6-10.8Z"/><path d="M9 14.5a3 3 0 0 0 3 3"/>',
+  kettlebell: '<path d="M8.6 10.3 8 7.6a4 4 0 0 1 8 0l-.6 2.7"/><circle cx="12" cy="15" r="6"/>',
+  barbell: '<path d="M2.5 12h19"/><rect x="5" y="6.5" width="2.6" height="11" rx="1"/><rect x="16.4" y="6.5" width="2.6" height="11" rx="1"/><rect x="7.6" y="8.5" width="1.8" height="7" rx=".8"/><rect x="14.6" y="8.5" width="1.8" height="7" rx=".8"/>',
+  band: '<ellipse cx="12" cy="12" rx="8.5" ry="5.2"/><ellipse cx="12" cy="12" rx="5" ry="2.2"/>',
+  pullup: '<path d="M2.5 6h19M5 6v14M19 6v14"/><path d="M9 6v3.5a3 3 0 0 0 6 0V6"/>',
+  chair: '<path d="M7 3.5v9h10v-9"/><path d="M5.5 12.5h13V15h-13z"/><path d="M7 15v5.5M17 15v5.5"/>',
+  cones: '<path d="M12 3.5 6.5 19h11z"/><path d="M8.6 13.5h6.8M10.2 9h3.6M4 20.5h16"/>',
+  ball: '<circle cx="12" cy="12" r="8.5"/><path d="m12 8 3.3 2.4-1.2 3.9H9.9l-1.2-3.9z"/><path d="M12 3.5V8M15.3 10.4l4.3-1.6M14.1 14.3l2.7 3.8M9.9 14.3l-2.7 3.8M8.7 10.4 4.4 8.8"/>',
+  rope: '<path d="M5 3v5M19 3v5" stroke-width="3"/><path d="M5 8.5c0 7.5 3.5 11 7 11s7-3.5 7-11"/>',
+  mat: '<path d="M3.5 8h11a4 4 0 0 1 0 8h-11z"/><circle cx="14.5" cy="12" r="1.6"/><path d="M3.5 16v3.5h16"/>',
+  drink: '<path d="M6.5 8.5h11l-1.2 11.2a1.5 1.5 0 0 1-1.5 1.3H9.2a1.5 1.5 0 0 1-1.5-1.3z"/><path d="M5.5 8.5h13M13 8.5l1.5-5h3"/>',
+  offline: '<path d="M3.5 9a13 13 0 0 1 17 0M6.5 12.3a8.5 8.5 0 0 1 11 0M9.5 15.6a4 4 0 0 1 5 0"/><circle cx="12" cy="18.8" r=".9" fill="currentColor"/><path d="M4 4l16 16"/>',
+  trendUp: '<path d="M3.5 17 9.5 11l4 4 7-7.5"/><path d="M15.5 7.5h5v5"/>',
+  lifebuoy: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/><path d="m6 6 3.5 3.5M14.5 14.5 18 18M18 6l-3.5 3.5M9.5 14.5 6 18"/>',
   more: '<circle cx="5.5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18.5" cy="12" r="1.3" fill="currentColor"/>',
 };
 
@@ -146,14 +159,23 @@ export function relDay(ts) {
 }
 
 // ---------- components ----------
-export function ring(pct, { size = 64, stroke = 6, label = '' } = {}) {
+// Progress ring. It fills up animated from its last value (or from empty) – see animateRings().
+const ringPrev = {};
+export function ring(pct, { size = 64, stroke = 6, label = '', key = '' } = {}) {
   const r = (size - stroke) / 2, c = 2 * Math.PI * r;
-  const p = Math.max(0, Math.min(1, pct));
+  const p = Math.max(0, Math.min(1, pct || 0));
+  const from = key && key in ringPrev ? ringPrev[key] : 0;
+  if (key) ringPrev[key] = p;
   return `<div class="ring" style="width:${size}px;height:${size}px">
-    <svg viewBox="0 0 ${size} ${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" stroke-width="${stroke}" class="ring-bg"/>
+    <svg viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" stroke-width="${stroke}" class="ring-bg"/>
     <circle cx="${size / 2}" cy="${size / 2}" r="${r}" stroke-width="${stroke}" class="ring-fg"
-      stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - p)}" transform="rotate(-90 ${size / 2} ${size / 2})"/></svg>
+      stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - from)}" data-to="${c * (1 - p)}" transform="rotate(-90 ${size / 2} ${size / 2})"/></svg>
     <span>${label}</span></div>`;
+}
+export function animateRings(root = document) {
+  const rings = root.querySelectorAll('.ring-fg[data-to]');
+  if (!rings.length) return;
+  setTimeout(() => rings.forEach(el => { el.style.strokeDashoffset = el.dataset.to + 'px'; }), 30);
 }
 
 // Emojis stay plain Unicode text, so every phone shows its own emoji style (Apple / Android).

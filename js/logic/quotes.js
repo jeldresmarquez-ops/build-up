@@ -1,9 +1,10 @@
 import { db, save, uid } from '../store.js';
-import { QUOTES } from '../data/quotes.js';
-import { L } from '../i18n.js';
+import { QUOTES, QUOTES_DE } from '../data/quotes.js';
+import { L, lang } from '../i18n.js';
 
 export function allQuotes() {
-  return [...QUOTES.map((text, i) => ({ id: 'q' + (i + 1), text })), ...db.customQuotes];
+  const list = lang === 'de' ? QUOTES_DE : QUOTES;
+  return [...list.map((text, i) => ({ id: 'q' + (i + 1), text })), ...db.customQuotes];
 }
 
 const norm = t => String(t).toLowerCase()

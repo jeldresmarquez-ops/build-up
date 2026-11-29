@@ -44,7 +44,7 @@ function choose() {
         <span class="row-sub" style="display:block">${L('Day 1', 'Tag 1')}: ${amount(id, p.base)} → ${L('Day 30', 'Tag 30')}: ${amount(id, targetOn(p, DAYS_TOTAL))}</span></span>
       <span class="opt-check">${icon('check')}</span></button>`;
   };
-  return `${backBar('#/workout', L('30-day challenge', '30-Tage-Challenge'), '', '🔥')}
+  return `${backBar('#/workout', L('30-day challenge', '30-Tage-Challenge'))}
     <div><h1 class="h1">${L('30-day challenge', '30-Tage-Challenge')}</h1>
       <p class="muted mt-sm">${L('One exercise every day – and every day a little more. Tick off each day in the calendar.', 'Jeden Tag eine Übung – und jeden Tag ein bisschen mehr. Hak jeden Tag im Kalender ab.')}</p></div>
     <div><p class="eyebrow">${L('Choose your challenge', 'Wähle deine Challenge')}</p>
@@ -53,13 +53,15 @@ function choose() {
     <p class="note">${L('The amounts fit your level from your profile. You can cancel at any time.', 'Die Mengen passen zu deinem Level aus dem Profil. Du kannst jederzeit abbrechen.')}</p>`;
 }
 
+let justTicked = 0; // the day you just ticked off draws its check mark
+
 function calendar(c, today) {
   return `<div class="cal">${Array.from({ length: DAYS_TOTAL }, (_, i) => {
     const n = i + 1, done = doneOn(c, n);
     const cls = done ? 'done' : n === today ? 'today' : n < today ? 'missed' : 'future';
     const tap = n <= today;
     return `<${tap ? 'button' : 'div'} class="cal-day ${cls}" ${tap ? `data-day="${n}"` : ''} aria-label="${L('Day', 'Tag')} ${n}">
-      <span class="cal-n">${done ? icon('check') : n}</span><span class="cal-t">${amount(c.exId, targetOn(c, n))}</span></${tap ? 'button' : 'div'}>`;
+      <span class="cal-n">${done ? icon('check', n === justTicked ? 'draw' : '') : n}</span><span class="cal-t">${amount(c.exId, targetOn(c, n))}</span></${tap ? 'button' : 'div'}>`;
   }).join('')}</div>`;
 }
 
@@ -92,7 +94,7 @@ function running(c) {
           : `<button class="btn btn-primary btn-block btn-xl mt" data-day="${today}">${icon('check', 'ic-sm')} ${L('Done today', 'Heute geschafft')}</button>`}
     </div>`;
   }
-  return `${backBar('#/workout', L('30-day challenge', '30-Tage-Challenge'), `<button class="link-btn" data-end>${L('Cancel', 'Abbrechen')}</button>`, '🔥')}
+  return `${backBar('#/workout', L('30-day challenge', '30-Tage-Challenge'), `<button class="link-btn" data-end>${L('Cancel', 'Abbrechen')}</button>`)}
     <div><p class="eyebrow" style="color:var(--accent)">${over ? L('Your result', 'Dein Ergebnis') : L('Day {n} of 30', 'Tag {n} von 30', { n: today })}</p>
       <h1 class="h1 mt-sm">${L('30 days', '30 Tage')} ${e.name}</h1></div>
     ${main}
@@ -141,7 +143,10 @@ export function render() {
           const cur = active(), n = Number(b.dataset.day), was = doneOn(cur, n);
           toggle(n);
           if (!was) { beep(1); toast(L('Day {n} ticked off. Strong! 🔥', 'Tag {n} abgehakt. Stark! 🔥', { n })); }
-          refresh(); return;
+          justTicked = was ? 0 : n;
+          refresh();
+          setTimeout(() => { justTicked = 0; }, 800);
+          return;
         }
         if (b.matches('[data-timer]')) {
           const cur = active(), n = Math.min(dayNo(cur), DAYS_TOTAL);

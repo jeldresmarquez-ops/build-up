@@ -1,19 +1,18 @@
 import { db } from '../store.js';
-import { esc, icon, logo, greeting, ring, fmtMin, relDay, DAYS_LONG, weekdayIdx, fmtDate } from '../ui.js';
+import { esc, icon, logo, greeting, ring, fmtMin, fmtDate } from '../ui.js';
 import { L } from '../i18n.js';
-import { todayRecommendation, buildWorkout, nextPlanned, nameOf, activeSick, sickDaysLeft } from '../logic/plan.js';
-import { weekCount, weekStreak, totals } from '../logic/stats.js';
+import { todayRecommendation, buildWorkout, nameOf, activeSick, sickDaysLeft } from '../logic/plan.js';
 import { dailyQuote } from '../logic/quotes.js';
-import { nextReminder, dueToday } from '../logic/reminders.js';
 import { EX } from '../data/exercises.js';
 import { EXPERIENCE, label } from '../data/options.js';
 import { startSession } from '../logic/session.js';
 import { go, refresh } from '../router.js';
 import { confirmEndSick } from './sick.js';
 import { challengeRow, confirmEndChallenge } from './challenge.js';
-import { waterCard } from './water.js';
-import { levelCard, backupCard } from './cards.js';
-import { exportBackup, snoozeBackup } from '../logic/milestones.js';
+import { backupCard } from './cards.js';
+import { exportBackup, snoozeBackup, weekGoal, levelInfo } from '../logic/milestones.js';
+import * as Wt from '../logic/water.js';
+import * as Ch from '../logic/challenge.js';
 
 function todayCard() {
   if (db.session) {
@@ -55,70 +54,66 @@ function todayCard() {
     </div></div>`;
 }
 
+// only shown while sick mode is on (the entry point lives in the Training tab)
 function sickRow() {
-  const s = activeSick();
-  if (s) {
-    const n = sickDaysLeft();
-    return `<div class="card card-tight row-flex" style="border-color:var(--accent)">
-      <a class="row-flex grow" href="#/sick" style="min-width:0"><div class="row-icon">${icon('shield')}</div>
-      <div class="grow"><p class="tiny muted">${L('Sick mode active', 'Krank-Modus aktiv')}</p>
-        <p class="row-title">${n ? L('{n} days left', 'Noch {n} Tage', { n }) : L('Feeling better?', 'Geht’s dir besser?')}</p></div></a>
-      <button class="btn btn-ghost btn-sm" data-end-sick>${L('End', 'Beenden')}</button></div>`;
-  }
-  return `<a class="card card-tight row-flex" href="#/sick">
-    <div class="row-icon">${icon('shield')}</div>
-    <div class="grow"><p class="row-title">${L('Feeling sick?', 'Krank?')}</p><p class="row-sub">${L('Get an easy plan for 2 training days', 'Einfacher Plan für 2 Trainingstage')}</p></div>
-    ${icon('right', 'chev')}</a>`;
+  if (!activeSick()) return '';
+  const n = sickDaysLeft();
+  return `<div class="card card-tight row-flex is-on">
+    <a class="row-flex grow" href="#/sick" style="min-width:0"><div class="row-icon">${icon('shield')}</div>
+    <div class="grow"><p class="tiny muted">${L('Sick mode active', 'Krank-Modus aktiv')}</p>
+      <p class="row-title">${n ? L('{n} days left', 'Noch {n} Tage', { n }) : L('Feeling better?', 'Geht’s dir besser?')}</p></div></a>
+    <button class="btn btn-ghost btn-sm" data-end-sick>${L('End', 'Beenden')}</button></div>`;
+}
+
+// only while today's challenge day is still open
+function challengeToday() {
+  const c = Ch.active();
+  if (!c || Ch.finished(c)) return '';
+  const n = Ch.dayNo(c);
+  if (n < 1 || n > Ch.DAYS_TOTAL || Ch.doneOn(c, n)) return '';
+  return challengeRow();
+}
+
+// three small rings: week · water · level
+function ringStrip() {
+  const wg = weekGoal(), lv = levelInfo();
+  const wn = Wt.todayGlasses(), wgoal = Wt.goalGlasses();
+  const sub = (left, done) => (left ? L('{n} to go', 'noch {n}', { n: left }) : done);
+  return `<div class="ring-strip">
+    <a class="rs" href="#/progress" aria-label="${L('Week: {a} of {b} workouts', 'Woche: {a} von {b} Trainings', { a: wg.done, b: wg.target })}">
+      ${ring(wg.done / wg.target, { size: 66, stroke: 6, key: 'week', label: `<i class="rl">${wg.done}<small>/${wg.target}</small></i>` })}
+      <b>${L('Week', 'Woche')}</b><span>${sub(wg.left, L('goal ✓', 'Ziel ✓'))}</span></a>
+    <div class="rs">
+      <a href="#/water" class="rs-link" aria-label="${L('Water: {a} of {b} glasses', 'Wasser: {a} von {b} Gläsern', { a: wn, b: wgoal })}">
+        ${ring(Wt.todayMl() / Wt.goalMl(), { size: 66, stroke: 6, key: 'water', label: `<i class="rl">${wn}<small>/${wgoal}</small></i>` })}
+        <b>${L('Water', 'Wasser')}</b></a>
+      <button class="rs-add" data-glass aria-label="${L('Add one glass of water', 'Ein Glas Wasser hinzufügen')}">${icon('plus', 'ic-sm')} ${L('Glass', 'Glas')}</button></div>
+    <a class="rs" href="#/progress" aria-label="${L('Level {n}, {k} workouts to the next level', 'Level {n}, noch {k} Trainings bis zum nächsten Level', { n: lv.level, k: lv.left })}">
+      ${ring(lv.pct, { size: 66, stroke: 6, key: 'level', label: `<i class="rl"><small>L</small>${lv.level}</i>` })}
+      <b>${L('Level', 'Level')}</b><span>${sub(lv.left, L('max ✓', 'max ✓'))}</span></a>
+  </div>`;
 }
 
 export function render() {
   const p = db.profile;
-  const target = Math.max(1, db.planDays.length);
-  const wk = weekCount(0);
-  const last = db.history[db.history.length - 1];
   const q = dailyQuote();
-  const rem = nextReminder();
-  const due = dueToday();
-  const np = nextPlanned(true);
-  const t = totals();
 
   const html = `
     <div class="app-head">${logo('sm')}<a class="avatar" href="#/profile" aria-label="${L('Profile', 'Profil')}">${esc((p.name || 'A')[0].toUpperCase())}</a></div>
     <div><p class="eyebrow">${fmtDate(Date.now(), { weekday: 'long', day: 'numeric', month: 'long' })}</p>
       <h1 class="greet mt-sm">${esc(greeting(p.name))}</h1></div>
-    ${due && due > new Date() ? `<a class="callout" href="#/settings/reminders">${icon('bell')}<span>${L('Training today at <b>{t}</b>. Time to work on yourself.', 'Heute Training um <b>{t}</b>. Zeit, an dir zu arbeiten.', { t: due.toTimeString().slice(0, 5) })}</span></a>` : ''}
     ${todayCard()}
-    ${waterCard()}
+    ${ringStrip()}
     ${sickRow()}
-    ${challengeRow()}
-    <div class="grid2">
-      <a class="card tile" href="#/exercises">${icon('exercises')}<div><div class="tile-title">${L('Exercise library', 'Übungen')}</div><div class="tile-sub">${L('{n} exercises', '{n} Übungen', { n: Object.keys(EX).length })}</div></div></a>
-      <a class="card tile" href="#/food">${icon('scan')}<div><div class="tile-title">${L('Food scanner', 'Food-Scanner')}</div><div class="tile-sub">${L('Scan a barcode', 'Barcode scannen')}</div></div></a>
-    </div>
-    <a class="card between" href="#/progress">
-      <div><p class="eyebrow">${L('This week', 'Diese Woche')}</p>
-        <p class="h2 mt-sm">${L('{a} of {b} workouts', '{a} von {b} Trainings', { a: wk, b: target })}</p>
-        <p class="muted small mt-sm">${wk >= target ? L('Weekly goal reached ✓', 'Wochenziel geschafft ✓') : target - wk === 1 ? L('1 more to your weekly goal', 'Noch 1 bis zum Wochenziel') : L('{n} more to your weekly goal', 'Noch {n} bis zum Wochenziel', { n: target - wk })}${weekStreak() ? ' · ' + L('{s} week streak', '{s} Wochen in Folge', { s: weekStreak() }) : ''}</p></div>
-      ${ring(wk / target, { size: 72, stroke: 6, label: `${Math.round(Math.min(1, wk / target) * 100)}%` })}</a>
-    ${levelCard()}
+    ${challengeToday()}
     ${backupCard()}
-    ${last ? `<a class="card card-tight row-flex" href="#/history">
-        <div class="row-icon">${icon('history')}</div>
-        <div class="grow"><p class="tiny muted">${L('Last workout', 'Letztes Training')} · ${relDay(last.start)}</p><p class="row-title">${esc(nameOf(last))}</p></div>
-        <span class="muted small">${fmtMin(last.dur)}</span></a>` : ''}
-    <a class="card quote-card" href="#/motivation"><p class="eyebrow">${L('Daily motivation', 'Tägliche Motivation')}</p><p>${esc(q.text)}</p></a>
-    <a class="card card-tight row-flex" href="#/settings/reminders">
-      <div class="row-icon">${icon('bell')}</div>
-      <div class="grow"><p class="tiny muted">${L('Next training reminder', 'Nächste Trainings-Erinnerung')}</p>
-        <p class="row-title">${rem ? `${DAYS_LONG[weekdayIdx(rem)]} · ${rem.toTimeString().slice(0, 5)}`
-          : np ? L('Reminders off · next session {d}', 'Erinnerungen aus · nächstes Training {d}', { d: DAYS_LONG[weekdayIdx(np)] })
-          : L('Set up reminders', 'Erinnerungen einrichten')}</p></div>
-      ${icon('right', 'chev')}</a>`;
+    <a class="card quote-card" href="#/motivation"><p class="eyebrow">${L('Daily motivation', 'Tägliche Motivation')}</p><p>${esc(q.text)}</p></a>`;
 
   return {
     html,
     mount(view) {
       view.addEventListener('click', async e => {
+        if (e.target.closest('[data-glass]')) { Wt.addGlass(1); navigator.vibrate?.(20); refresh(); return; }
         if (e.target.closest('[data-end-sick]')) { if (await confirmEndSick()) refresh(); return; }
         if (e.target.closest('[data-end-challenge]')) { if (await confirmEndChallenge()) refresh(); return; }
         if (e.target.closest('[data-backup]')) { exportBackup(); refresh(); return; }

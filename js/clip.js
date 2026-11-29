@@ -1,6 +1,8 @@
 // Plays the exercise part of the original YouTube video in a muted loop (YouTube IFrame API,
 // privacy-enhanced youtube-nocookie host). Calls onFail() when the video cannot be shown.
 import { CLIPS, SOURCES } from './data/clips.js';
+import { skVideo } from './skeleton.js';
+import { icon } from './ui.js';
 
 let api = null;
 function loadApi() {
@@ -23,8 +25,8 @@ export const clipSource = id => CLIPS[id] && SOURCES[CLIPS[id].src];
 
 export function clipHtml(id) {
   const c = CLIPS[id], src = SOURCES[c.src];
-  return `<div class="clip" data-clip="${id}"><div class="clip-player"></div>
-    <a class="clip-src" href="https://www.youtube.com/watch?v=${src.id}&t=${c.s}s" target="_blank" rel="noopener">▶ YouTube · ${src.channel}</a></div>`;
+  return `<div class="clip" data-clip="${id}">${skVideo()}<div class="clip-player"></div>
+    <a class="clip-src" href="https://www.youtube.com/watch?v=${src.id}&t=${c.s}s" target="_blank" rel="noopener">${icon('play', 'ic-xs')} YouTube · ${src.channel}</a></div>`;
 }
 
 export function mountClip(el, onFail) {

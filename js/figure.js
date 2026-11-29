@@ -4,6 +4,7 @@ import { hasClip, clipHtml, mountClip } from './clip.js';
 import { EX } from './data/exercises.js';
 import { GEAR_BY_ID } from './data/equipment.js';
 import { L } from './i18n.js';
+import { icon } from './ui.js';
 
 export const usesVideo = exId => hasClip(exId) && navigator.onLine !== false;
 
@@ -15,10 +16,10 @@ function placeholder(exId) {
   const e = EX[exId];
   if (!e) return '';
   if (hasClip(exId)) {
-    return `<div class="fig-ph"><span class="fig-ph-emoji">📶</span><b>${e.name}</b><small>${L('The video needs an internet connection', 'Das Video braucht eine Internetverbindung')}</small></div>`;
+    return `<div class="fig-ph"><span class="fig-ph-ic">${icon('offline')}</span><b>${e.name}</b><small>${L('The video needs an internet connection', 'Das Video braucht eine Internetverbindung')}</small></div>`;
   }
   const g = (e.gear || []).map(id => GEAR_BY_ID[id]).filter(Boolean);
-  return `<div class="fig-ph"><span class="fig-ph-emoji">${g[0]?.emoji || '💪'}</span><b>${e.name}</b><small>${g.map(x => x.name).join(' / ')}</small></div>`;
+  return `<div class="fig-ph"><span class="fig-ph-ic">${icon(g[0]?.icon || 'workout')}</span><b>${e.name}</b><small>${g.map(x => x.name).join(' / ')}</small></div>`;
 }
 
 export function animateFigures(root) {

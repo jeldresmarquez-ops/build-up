@@ -68,13 +68,13 @@ function pendingCard() {
     : p.status === 'error'
       ? `<p class="small" style="color:var(--mid)">${L('Automatic recognition is not available right now (offline?). Just tap what is on the photo.', 'Die automatische Erkennung geht gerade nicht (offline?). Tippe einfach an, was auf dem Foto ist.')}</p>`
       : p.found.length
-        ? `<p class="small"><b>${L('Recognised:', 'Erkannt:')}</b> ${p.found.map(f => `${GEAR_BY_ID[f.id].emoji} ${GEAR_BY_ID[f.id].name} <span class="muted">(${Math.round(Math.min(1, f.score) * 100)} %)</span>`).join(', ')}</p>
+        ? `<p class="small"><b>${L('Recognised:', 'Erkannt:')}</b> ${p.found.map(f => `${GEAR_BY_ID[f.id].name} <span class="muted">(${Math.round(Math.min(1, f.score) * 100)} %)</span>`).join(', ')}</p>
            <p class="muted small">${L('Correct? Tap to add or remove items.', 'Stimmt das? Tippe an, um etwas hinzuzufügen oder zu entfernen.')}</p>`
         : `<p class="small">${L('I couldn’t recognise anything for sure. Tap what is on the photo.', 'Ich konnte nichts sicher erkennen. Tippe an, was auf dem Foto ist.')}</p>`;
   return `<div class="card stack gear-new">
     <div class="row-flex" style="align-items:flex-start;gap:14px"><img class="gear-shot" src="${p.data}" alt="">
       <div class="grow" style="min-width:0"><p class="eyebrow">${L('New photo', 'Neues Foto')}</p><div class="mt-sm">${status}</div></div></div>
-    <div class="gear-chips">${GEAR.map(g => `<button class="chip ${p.picked.has(g.id) ? 'on' : ''}" data-pick="${g.id}">${g.emoji} ${g.name}</button>`).join('')}</div>
+    <div class="gear-chips">${GEAR.map(g => `<button class="chip ${p.picked.has(g.id) ? 'on' : ''}" data-pick="${g.id}">${icon(g.icon, 'ic-sm')} ${g.name}</button>`).join('')}</div>
     <div class="grid2"><button class="btn btn-ghost" data-discard>${L('Discard', 'Verwerfen')}</button>
       <button class="btn btn-primary" data-save ${p.status === 'loading' ? 'disabled' : ''}>${L('Save', 'Speichern')}</button></div>
   </div>`;
@@ -84,7 +84,7 @@ export function render() {
   const eq = db.equipment;
   const unlocked = Gr.gearExercises();
   return {
-    html: `${backBar('#/workout', L('My equipment', 'Meine Ausrüstung'), '', '🏋️')}
+    html: `${backBar('#/workout', L('My equipment', 'Meine Ausrüstung'))}
       <div><h1 class="h1">${L('My equipment', 'Meine Ausrüstung')}</h1>
         <p class="muted mt-sm">${L('Photograph what you have for sport – weights, cones, a ball … BUILD UP then builds your workouts with it.', 'Fotografiere, was du für Sport hast – Gewichte, Hütchen, einen Ball … BUILD UP baut dann deine Trainings damit.')}</p></div>
       <label class="btn btn-primary btn-block btn-xl" style="cursor:pointer">${icon('scan', 'ic-sm')} ${L('Take a photo', 'Foto machen')}
@@ -93,12 +93,12 @@ export function render() {
       ${pendingCard()}
       <div><div class="between"><p class="eyebrow">${L('What I have', 'Das habe ich')}</p><p class="tiny muted">${L('Tap to change', 'Antippen zum Ändern')}</p></div>
         <div class="gear-grid mt-sm">${GEAR.map(g => `<button class="gear-tile ${Gr.has(g.id) ? 'on' : ''}" data-item="${g.id}" aria-pressed="${Gr.has(g.id)}">
-          <span class="gear-emoji">${g.emoji}</span><span class="gear-name">${g.name}</span>${Gr.has(g.id) ? `<span class="gear-check">${icon('check', 'ic-sm')}</span>` : ''}</button>`).join('')}</div></div>
+          <span class="gear-ic">${icon(g.icon)}</span><span class="gear-name">${g.name}</span>${Gr.has(g.id) ? `<span class="gear-check">${icon('check', 'ic-sm')}</span>` : ''}</button>`).join('')}</div></div>
       ${eq.items.filter(id => GEAR_BY_ID[id]?.weight).length ? `<div class="card stack">${eq.items.filter(id => GEAR_BY_ID[id]?.weight).map(id => `
-        <label class="field"><span>${GEAR_BY_ID[id].emoji} ${GEAR_BY_ID[id].name} – ${L('weight', 'Gewicht')}</span>
+        <label class="field"><span>${GEAR_BY_ID[id].name} – ${L('weight', 'Gewicht')}</span>
           <input class="input" data-note="${id}" placeholder="${L('e.g. 2 × 5 kg', 'z. B. 2 × 5 kg')}" value="${esc(eq.notes[id] || '')}" maxlength="40"></label>`).join('')}</div>` : ''}
       ${unlocked.length ? `<div><div class="between"><p class="eyebrow">${L('New exercises for you', 'Neue Übungen für dich')}</p><p class="tiny muted">${unlocked.length}</p></div>
-        <div class="card list-card mt-sm">${unlocked.map(e => `<a class="row" href="#/exercises/${e.id}"><div class="row-icon">${(e.gear.map(id => GEAR_BY_ID[id]).find(g => Gr.has(g.id)) || {}).emoji || '💪'}</div>
+        <div class="card list-card mt-sm">${unlocked.map(e => `<a class="row" href="#/exercises/${e.id}"><div class="row-icon">${icon((e.gear.map(id => GEAR_BY_ID[id]).find(g => Gr.has(g.id)) || {}).icon || 'workout')}</div>
           <div class="grow"><div class="row-title">${e.name}</div><div class="row-sub">${e.muscles.slice(0, 3).join(', ')}</div></div>${icon('right', 'chev')}</a>`).join('')}</div></div>
         <a class="btn btn-primary btn-block" href="#/workout/c/gear">${icon('play', 'ic-sm')} ${L('Workout with my equipment', 'Training mit meiner Ausrüstung')}</a>
         <div class="card list-card"><label class="row" for="g-plans" style="cursor:pointer">
