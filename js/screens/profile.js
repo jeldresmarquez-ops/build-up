@@ -41,6 +41,7 @@ export function render() {
       </div>
       <div class="card list-card">
         ${menu('#/motivation', 'quote', L('Motivation', 'Motivation'), L('Quotes, favourites and reminders', 'Zitate, Favoriten und Impulse'))}
+        ${menu('#/equipment', 'scan', L('My equipment', 'Meine Ausrüstung'), db.equipment.items.length ? L('{n} items', '{n} Sachen', { n: db.equipment.items.length }) : L('Photograph your sports gear', 'Sportsachen fotografieren'))}
         ${menu('#/water', 'drop', L('Water', 'Wasser'), L('Daily goal and reminder', 'Tagesziel und Erinnerung'))}
         ${menu('#/challenge', 'flame', L('30-day challenge', '30-Tage-Challenge'), L('A little more every day', 'Jeden Tag ein bisschen mehr'))}
         ${menu('#/sick', 'shield', L('Sick mode', 'Krank-Modus'), L('Easy plan when you are sick', 'Einfacher Plan, wenn du krank bist'))}

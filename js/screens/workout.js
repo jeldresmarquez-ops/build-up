@@ -2,6 +2,8 @@ import { db, save } from '../store.js';
 import { esc, icon, DAYS, DAYS_LONG, fmtMin, fmtDate, backBar, sheet, toast, confirmDialog } from '../ui.js';
 import { L } from '../i18n.js';
 import { CATEGORIES, CAT, buildWorkout, weekPlan, nameOf, activeSick } from '../logic/plan.js';
+import { hasUsefulGear } from '../logic/gear.js';
+import { gearRow } from './equipment.js';
 import { startSession, logManual, deleteEntry } from '../logic/session.js';
 import { MINUTES, EXPERIENCE, label } from '../data/options.js';
 import { EX } from '../data/exercises.js';
@@ -70,15 +72,16 @@ export function render() {
         <p class="row-sub wrap">${L('Easy plan for your next 2 training days', 'Einfacher Plan für deine nächsten 2 Trainingstage')}</p></div>
       ${icon('right', 'chev')}</a>`}
     ${challengeRow()}
+    ${gearRow()}
     <div class="grid2">
       <button class="card card-tight" data-edit-days><p class="tiny muted">${L('Training days', 'Trainingstage')}</p><p class="row-title mt-sm">${db.planDays.length ? [...db.planDays].sort().map(d => DAYS[d]).join(' · ') : L('None', 'Keine')}</p></button>
       <button class="card card-tight" data-edit-time><p class="tiny muted">${L('Session length', 'Trainingsdauer')}</p><p class="row-title mt-sm">${db.profile.minutes} min</p></button>
     </div>
     <div><div class="section-title"><h3 class="h3">${L('Workouts', 'Trainings')}</h3></div>
-      <div class="stack-sm">${CATEGORIES.map(c => {
+      <div class="stack-sm">${CATEGORIES.filter(c => !c.dynamic || hasUsefulGear()).map(c => {
         const w = buildWorkout(c.id);
         return `<a class="card card-tight row-flex" href="#/workout/c/${c.id}">
-          <div class="grow"><p class="row-title">${c.name}</p><p class="row-sub">${esc(c.desc)}</p></div>
+          <div class="grow"><p class="row-title">${c.dynamic ? '🏋️ ' : ''}${c.name}</p><p class="row-sub">${esc(c.desc)}</p></div>
           <span class="tag">${fmtMin(w.seconds)}</span></a>`;
       }).join('')}</div></div>
     <div class="grid2">
@@ -203,6 +206,7 @@ export function preview({ id }, query) {
     <div><p class="eyebrow">${label(EXPERIENCE, w.level)} · ${L('{n} exercises', '{n} Übungen', { n: list.length })}</p><h1 class="h1 mt-sm">${cat.name}</h1><p class="muted mt-sm">${esc(cat.desc)}</p></div>
     ${w.circuit ? circuitInfo : cat.light ? `<div class="callout">${icon('shield')}<span>${L('Sick mode plan: about half the reps, more rest. Stop if you feel worse.', 'Krank-Modus-Plan: etwa halbe Wiederholungen, mehr Pause. Hör auf, wenn es dir schlechter geht.')}</span></div>` : `<div><p class="eyebrow">${L('Duration', 'Dauer')}</p><div class="chips scroll mt-sm">${MINUTES.map(m => `<a class="chip ${m === minutes ? 'on' : ''}" href="#/workout/c/${cat.id}?m=${m}">${m} min</a>`).join('')}</div>
       <p class="note mt-sm">${L('Estimated {t} including rest.', 'Etwa {t} inklusive Pausen.', { t: fmtMin(w.seconds) })}</p></div>`}
+    ${w.swapped?.length ? `<a class="callout" href="#/equipment">${icon('workout')}<span>${L('Adjusted to your equipment:', 'An deine Ausrüstung angepasst:')} ${w.swapped.map(([a, b]) => `${EX[a].name} → <b>${EX[b].name}</b>`).join(', ')}</span></a>` : ''}
     <div class="card list-card">${list.map((it, k) => `<a class="row" href="#/exercises/${it.exId}">
         <div class="row-icon num" style="font-size:17px">${k + 1}</div>
         <div class="grow"><div class="row-title">${EX[it.exId].name}</div><div class="row-sub wrap">${w.circuit ? `${it.target}s · ${muscleNames(it.exId)}` : `${doseText(it)} · ${L('rest', 'Pause')} ${it.rest}s`}</div></div>

@@ -585,3 +585,31 @@ html[data-theme="light"] .media, html[data-theme="light"] .session-fig, html[dat
 .wc-bar i { position: absolute; left: 0; right: 0; bottom: 0; background: color-mix(in srgb, #3BA7FF 55%, transparent); border-radius: 8px 8px 0 0; }
 .wc-bar i.full, .wc-bar i.cur { background: #3BA7FF; }
 .wc-bar b { position: absolute; left: 0; right: 0; height: 0; border-top: 2px dashed var(--muted); opacity: .6; }
+
+/* v2.5 – my equipment */
+.gear-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.gear-tile { position: relative; display: flex; align-items: center; gap: 10px; padding: 12px 26px 12px 12px; border-radius: var(--r-sm); background: var(--card); border: 1px solid var(--line); text-align: left; min-width: 0; }
+.gear-tile.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--card)); }
+.gear-emoji { font-size: 24px; line-height: 1; flex: none; }
+.gear-name { font-size: 14px; font-weight: 600; line-height: 1.25; min-width: 0; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
+.gear-check { position: absolute; top: 6px; right: 6px; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; }
+.gear-check .ic { width: 13px; height: 13px; stroke-width: 2.8; }
+.gear-shot { width: 96px; height: 96px; object-fit: cover; border-radius: 12px; flex: none; background: var(--card2); }
+.gear-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.gear-chips .chip { height: 34px; }
+.gear-photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.gear-photo { position: relative; border-radius: 12px; overflow: hidden; background: var(--card2); aspect-ratio: 1; }
+.gear-photo img { width: 100%; height: 100%; object-fit: cover; }
+.gear-photo span { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 6px 5px; font-size: 10px; font-weight: 600; color: #fff; background: linear-gradient(transparent, rgba(0,0,0,.75)); line-height: 1.2; }
+.gear-del { position: absolute; top: 5px; right: 5px; width: 28px; height: 28px; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; display: grid; place-items: center; }
+.spinner { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line2); border-top-color: var(--accent); animation: spin .8s linear infinite; flex: none; display: inline-block; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.fig-ph { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; padding: 12px; color: #F4F4F5; }
+.fig-ph-emoji { font-size: 54px; line-height: 1.1; }
+.fig-ph b { font-size: 16px; }
+.fig-ph small { font-size: 12px; color: #A1A1AA; }
+.session-fig .fig-ph-emoji, .sheet-fig .fig-ph-emoji { font-size: 40px; }
+@media (max-width: 420px) {
+  .gear-tile { flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 14px 8px 12px; }
+  .gear-name { font-size: 13px; hyphens: manual; -webkit-hyphens: manual; overflow-wrap: normal; }
+}

@@ -1,5 +1,6 @@
 import { lang } from '../i18n.js';
 import { EXERCISES_DE, MUSCLES_DE } from './exercises-de.js';
+import { GEAR_EXERCISES, GEAR_EXERCISES_DE, GEAR_MUSCLES_DE } from './exercises-gear.js';
 
 // BUILD UP exercise library.
 // dose: [sets, reps or seconds] per level (b = beginner, i = intermediate, a = advanced)
@@ -284,10 +285,13 @@ export const EXERCISES = [
   },
 ];
 
+// exercises that need equipment (only used in plans when you own the item)
+EXERCISES.push(...GEAR_EXERCISES);
+
 if (DE) {
   for (const e of EXERCISES) {
-    Object.assign(e, EXERCISES_DE[e.id] || {});
-    e.muscles = e.muscles.map(m => MUSCLES_DE[m] || m);
+    Object.assign(e, EXERCISES_DE[e.id] || GEAR_EXERCISES_DE[e.id] || {});
+    e.muscles = e.muscles.map(m => MUSCLES_DE[m] || GEAR_MUSCLES_DE[m] || m);
   }
 }
 

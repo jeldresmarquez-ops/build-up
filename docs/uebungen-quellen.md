@@ -78,3 +78,11 @@ Geprüft wurden jeweils Ausgangsposition, Haltung (Rücken/Kopf/Arme/Beine), Bew
 - Mehrere ACE-Seiten beschreiben Varianten mit Geräten (BOSU, Ball, Wand) – die App zeigt die Bodenvariante ohne Geräte.
 - Demonstrationsvideos wurden pro Übung nicht angesehen.
 - Der Avatar ist ein in Echtzeit gerenderter, vereinfachter 3D-Körper – nicht fotorealistisch wie das Referenzbild.
+
+## Übungen mit Ausrüstung (seit 2.5.0)
+
+14 Übungen in `js/data/exercises-gear.js` (Kurzhanteln, Kettlebell, Langhantel, Widerstandsband, Klimmzugstange, Stuhl/Bank, Hütchen, Springseil, Ball). Sie erscheinen in Trainings nur, wenn die passende Ausrüstung unter „Meine Ausrüstung“ markiert ist (`js/logic/gear.js`: eigenes Training „Mit meiner Ausrüstung“ + Tausch einzelner Übungen in den normalen Trainings).
+
+- **Texte:** gängige Standardbeschreibungen; anders als bei den 18 Grundübungen **nicht** einzeln gegen Quellen geprüft.
+- **Bilder:** noch keine Videos/Animationen – die App zeigt ein Platzhalterbild mit der benötigten Ausrüstung und die schriftliche Anleitung.
+- **Foto-Erkennung:** MobileNet v1 (TensorFlow.js) direkt auf dem Gerät, Schwelle 20 %. Test mit Beispielfotos (Wikipedia): Kurzhanteln 76–79 %, Langhantel 97 %, Klimmzugstange 99 %, Fußball 55 %; Kettlebell, Hütchen, Widerstandsband nicht erkannt → werden von Hand angetippt.

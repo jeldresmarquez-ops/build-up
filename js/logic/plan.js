@@ -4,12 +4,15 @@ import { EX } from '../data/exercises.js';
 import { dayKey, startOfDay, weekdayIdx } from '../ui.js';
 import { L } from '../i18n.js';
 import { bonusFor } from './progression.js';
+import { upgradePool, gearPool } from './gear.js';
 
 export const CATEGORIES = [
   { id: 'morning', name: L('Morning Full Body', 'Morgen-Ganzkörper'),
     desc: L('Circuit: 7 exercises, 40 s work, 20 s rest, 3 rounds.', 'Zirkel: 7 Übungen, 40 s Belastung, 20 s Pause, 3 Runden.'),
     pool: ['squat', 'pushup', 'lunge', 'standing-twist', 'crunch', 'plank', 'high-knees'],
     circuit: { beginner: [2, 30, 30], intermediate: [3, 40, 20], advanced: [3, 45, 15] } },
+  { id: 'gear', dynamic: true, name: L('With my equipment', 'Mit meiner Ausrüstung'),
+    desc: L('Built from the equipment you have: weights, band, bar, cones …', 'Aus deiner eigenen Ausrüstung gebaut: Gewichte, Band, Stange, Hütchen …'), pool: [] },
   { id: 'full', name: L('Full Body', 'Ganzkörper'), desc: L('Every major muscle group in one session.', 'Alle großen Muskelgruppen in einer Einheit.'),
     pool: ['jumping-jack', 'squat', 'pushup', 'glute-bridge', 'lunge', 'mountain-climber', 'superman', 'plank', 'burpee'] },
   { id: 'upper', name: L('Upper Body', 'Oberkörper'), desc: L('Chest, shoulders, arms and back.', 'Brust, Schultern, Arme und Rücken.'),
@@ -59,7 +62,10 @@ export function buildWorkout(catId, profile = db.profile, minutes) {
   const budget = (minutes || profile.minutes || 20) * 60;
   const pref = new Set(profile.preferred || []);
 
-  let pool = cat.pool.map(id => EX[id]).filter(Boolean);
+  // your equipment: own workout, or swap bodyweight moves for equipment moves in normal plans
+  let basePool = cat.dynamic ? gearPool(level) : cat.pool, swapped = [];
+  if (!cat.dynamic) ({ pool: basePool, swapped } = upgradePool(cat.id, basePool, level));
+  let pool = basePool.map(id => EX[id]).filter(Boolean);
   if (level === 'beginner') pool = pool.filter(e => e.difficulty < 3 || pref.has(e.id));
   // Preferred exercises get picked first, but keep the template order for the session flow.
   const ranked = [...pool.filter(e => pref.has(e.id)), ...pool.filter(e => !pref.has(e.id))];
@@ -90,9 +96,9 @@ export function buildWorkout(catId, profile = db.profile, minutes) {
     if (!it) break;
     it.sets++; total += setSeconds(it);
   }
-  const order = cat.pool;
+  const order = basePool;
   chosen.sort((a, b) => order.indexOf(a.exId) - order.indexOf(b.exId));
-  return { cat: cat.id, name: cat.name, level, items: chosen, seconds: total };
+  return { cat: cat.id, name: cat.name, level, items: chosen, seconds: total, swapped: swapped.filter(([, b]) => chosen.some(c => c.exId === b)) };
 }
 
 // Circuit like a follow-along video: every exercise for a fixed time, then a short rest, several rounds.

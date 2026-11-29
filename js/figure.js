@@ -3,6 +3,8 @@
 import { MOVES } from './data/moves.js';
 import * as Flat from './figure2d.js';
 import { hasClip, clipHtml, mountClip } from './clip.js';
+import { EX } from './data/exercises.js';
+import { GEAR_BY_ID } from './data/equipment.js';
 
 let THREE = null, Avatar = null, loading = null;
 const webgl = (() => {
@@ -22,9 +24,17 @@ export const usesVideo = exId => hasClip(exId) && figMode() === 'video' && navig
 
 export function figureSvg(exId, { avatar = false } = {}) {
   if (!avatar && usesVideo(exId)) return clipHtml(exId);
-  if (!MOVES[exId]) return '';
+  if (!MOVES[exId]) return gearPlaceholder(exId);
   if (!webgl) return Flat.figureSvg(exId);
   return `<div class="fig3d" data-fig3d="${exId}"></div>`;
+}
+
+// equipment exercises without a video yet: show the equipment and point to the written steps
+function gearPlaceholder(exId) {
+  const e = EX[exId];
+  if (!e) return '';
+  const g = (e.gear || []).map(id => GEAR_BY_ID[id]).filter(Boolean);
+  return `<div class="fig-ph"><span class="fig-ph-emoji">${g[0]?.emoji || '💪'}</span><b>${e.name}</b><small>${g.map(x => x.name).join(' / ')}</small></div>`;
 }
 
 export function animateFigures(root) {

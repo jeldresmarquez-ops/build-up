@@ -65,7 +65,8 @@ function media(e) {
   const video = usesVideo(e.id);
   const toggle = hasClip(e.id) ? `<div class="seg-toggle" role="group">${[['video', L('Original video', 'Original-Video')], ['3d', L('3D avatar', '3D-Avatar')]]
     .map(([m, t]) => `<button data-figmode="${m}" class="${figMode() === m ? 'on' : ''}">${t}</button>`).join('')}</div>` : '';
-  return `<div class="media${video ? ' has-clip' : ''}">${figureSvg(e.id)}${video ? '' : `<span class="media-tag">${L('Animation', 'Animation')}</span>`}</div>${toggle}`;
+  const tag = video ? '' : e.gear && !hasClip(e.id) ? '' : `<span class="media-tag">${L('Animation', 'Animation')}</span>`;
+  return `<div class="media${video ? ' has-clip' : ''}">${figureSvg(e.id)}${tag}</div>${toggle}`;
 }
 
 export function detail({ id }) {

@@ -17,6 +17,7 @@ import * as settings from './screens/settings.js';
 import * as sick from './screens/sick.js';
 import * as challenge from './screens/challenge.js';
 import * as water from './screens/water.js';
+import * as equipment from './screens/equipment.js';
 import { startLoop } from './logic/reminders.js';
 import { startWaterLoop } from './logic/water.js';
 
@@ -29,6 +30,7 @@ const routes = [
   ['sick', sick.render, 'workout'],
   ['challenge', challenge.render, 'workout'],
   ['water', water.render, 'home'],
+  ['equipment', equipment.render, 'workout'],
   ['progress', progress.render, 'workout'],
   ['history', progress.history, 'workout'],
   ['exercises', exercises.list, 'exercises'],

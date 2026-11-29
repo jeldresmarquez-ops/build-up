@@ -25,6 +25,7 @@ const defaults = () => ({
   settings: { accent: 'electric', motion: true, lang: null, theme: 'dark' },
   challenge: null,
   water: { days: {}, goalMl: null, glass: 250, remind: false, lastDrink: 0, lastRemind: 0 },
+  equipment: { items: [], notes: {}, photos: [], usePlans: true },
 });
 
 function merge(p) {
@@ -37,6 +38,7 @@ function merge(p) {
     settings: { ...d.settings, ...(p.settings || {}) },
     rotation: { ...d.rotation, ...(p.rotation || {}) },
     water: { ...d.water, ...(p.water || {}), days: { ...((p.water && p.water.days) || {}) } },
+    equipment: { ...d.equipment, ...(p.equipment || {}) },
   };
 }
 
