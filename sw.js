@@ -3,7 +3,7 @@
 // New versions on the server are NOT picked up automatically: they only arrive when the user taps
 // Profile → "Check for updates" → "Update now", which clears this cache and reloads the app.
 // VERSION is what the update button compares against – bump it on every release.
-const VERSION = 'buildup-v3.2.0';
+const VERSION = 'buildup-v3.2.1';
 const APP_CACHE = 'buildup-app';
 const FONT_CACHE = 'buildup-fonts';
 const SHELL = [
@@ -15,7 +15,7 @@ const SHELL = [
   'js/screens/session.js', 'js/screens/exercises.js', 'js/screens/food.js', 'js/screens/progress.js', 'js/screens/motivation.js',
   'js/screens/profile.js', 'js/screens/settings.js', 'js/screens/sick.js', 'js/screens/challenge.js', 'js/screens/water.js', 'js/screens/equipment.js',
   'vendor/zxing-browser.min.js',
-  'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
+  'icons/favicon-64.png', 'icons/icon-maskable-512.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
 ];
 
 // Only fill in files that are missing – files already stored stay exactly as they are.

@@ -9,7 +9,7 @@ import { exportBackup } from '../logic/milestones.js';
 import { resetProgression } from '../logic/progression.js';
 import { VOICES, sample, stopVoice } from '../voice.js';
 
-export const VERSION = '3.2.0';
+export const VERSION = '3.2.1';
 
 export function render({ page }) {
   const fn = { language, reminders, appearance, sound, data, about }[page];
