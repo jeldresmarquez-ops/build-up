@@ -7,11 +7,12 @@ import { clearNav } from '../nav.js';
 import { REMIND_TIMES } from './onboarding.js';
 import { exportBackup } from '../logic/milestones.js';
 import { resetProgression } from '../logic/progression.js';
+import { voiceSupported, langVoices, pickVoice, onVoicesChanged, sample, stopVoice } from '../voice.js';
 
-export const VERSION = '3.0.0';
+export const VERSION = '3.1.0';
 
 export function render({ page }) {
-  const fn = { language, reminders, appearance, data, about }[page];
+  const fn = { language, reminders, appearance, sound, data, about }[page];
   return fn ? fn() : { html: `${backBar('#/profile', L('Settings', 'Einstellungen'))}<div class="empty"><b>${L('Page not found', 'Seite nicht gefunden')}</b></div>` };
 }
 
@@ -132,6 +133,37 @@ function appearance() {
       });
       view.querySelector('#a-motion').addEventListener('change', e => { s.motion = e.target.checked; save(); applyAppearance(); });
       view.querySelector('#a-hidenav').addEventListener('change', e => { s.hideNav = e.target.checked; save(); });
+    },
+  };
+}
+
+function sound() {
+  const s = db.settings;
+  const ok = voiceSupported();
+  const list = langVoices().slice(0, 8);
+  const cur = pickVoice();
+  const vopt = (name, title, sub, on) => `<button type="button" class="opt ${on ? 'on' : ''}" data-voice="${esc(name)}">
+    <span class="grow"><span class="row-title">${title}</span>${sub ? `<span class="row-sub" style="display:block">${sub}</span>` : ''}</span>
+    <span class="opt-check">${icon('check')}</span></button>`;
+  return {
+    html: `${backBar('#/profile', L('Sound & voice', 'Ton & Stimme'))}
+      <div class="card list-card">${toggleRow('v-on', L('Voice countdown', 'Sprach-Countdown'), L('A voice counts down the last 10 seconds – during rests, timed exercises and the challenge.', 'Eine Stimme zählt die letzten 10 Sekunden runter – bei Pausen, Übungen auf Zeit und der Challenge.'), ok && s.voiceCount !== false)}</div>
+      ${!ok ? `<p class="note">${L('Your browser has no speech output, so you will only hear the beep.', 'Dein Browser hat keine Sprachausgabe. Du hörst dann nur den Piepton.')}</p>` : `
+      <button class="btn btn-outline btn-block" data-sample>${icon('voice', 'ic-sm')} ${L('Listen: 3, 2, 1', 'Probe hören: 3, 2, 1')}</button>
+      ${list.length > 1 ? `<div><p class="eyebrow">${L('Voice', 'Stimme')}</p><div class="mt-sm">
+        ${list.map((v, i) => vopt(v.name, esc(v.name.replace(/^(Microsoft|Google)\s+/, '').replace(/\s+-\s+.*$|\s*\(.*\)\s*$/, '') || v.name), i === 0 ? L('Recommended', 'Empfohlen') : '', cur?.name === v.name)).join('')}</div></div>` : ''}
+      <p class="note">${L('The voice comes from your phone – nothing is downloaded and no video is shown. If your iPhone is on silent, you may not hear it.', 'Die Stimme kommt von deinem Handy – es wird nichts heruntergeladen und kein Video gezeigt. Steht dein iPhone auf lautlos, hörst du sie eventuell nicht.')}</p>`}`,
+    mount(view) {
+      const off = onVoicesChanged(() => refresh());
+      view.querySelector('#v-on')?.addEventListener('change', e => { s.voiceCount = e.target.checked; save(); if (!e.target.checked) stopVoice(); });
+      view.addEventListener('click', e => {
+        if (e.target.closest('[data-sample]')) { sample(); return; }
+        const b = e.target.closest('[data-voice]');
+        if (!b) return;
+        s.voiceName = b.dataset.voice; save(); refresh();
+        sample();
+      });
+      return off;
     },
   };
 }

@@ -12,6 +12,7 @@ import { levelInfo, weekGoal, exportBackup, snoozeBackup, celebrate } from '../l
 import { levelCard, backupCard } from './cards.js';
 import { figureSvg, animateFigures } from '../figure.js';
 import { stepFor } from '../logic/progression.js';
+import { countdown, primeVoice } from '../voice.js';
 
 const RATING = { easy: () => L('Easy', 'Leicht'), hard: () => L('Hard', 'Schwer'), help: () => L('With help', 'Mit Hilfe') };
 export { RATING };
@@ -47,8 +48,10 @@ export function render() {
   let timer;
   let halfBeeped = false;
   let view;
+  const cd = countdown(); // spoken 10 … 1
 
   function paint() {
+    cd.reset();
     const it = S.current(s), e = EX[it.exId];
     if (reps === null) reps = it.target;
     const segs = s.items.map((x, k) => `<i class="${k < s.ex ? 'done' : k === s.ex ? 'cur' : ''}"></i>`).join('');
@@ -126,6 +129,7 @@ export function render() {
     if (s.phase === 'rest' || s.phase === 'timed') {
       const left = S.remaining(s);
       if (cnt) cnt.textContent = Math.ceil(left / 1000);
+      cd.update(Math.ceil(left / 1000));
       const it = S.current(s), e = EX[it.exId];
       if (s.phase === 'timed' && e.perSide && it.mode !== 'time' && !halfBeeped && left <= it.target * 1000) {
         halfBeeped = true; beep(1);
@@ -239,13 +243,14 @@ export function render() {
       view = v;
       paint();
       timer = setInterval(tick, 250);
-      v.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) onAction(b.dataset.act); });
+      v.addEventListener('click', e => { primeVoice(); const b = e.target.closest('[data-act]'); if (b) onAction(b.dataset.act); });
       const wake = async () => { try { lock = await navigator.wakeLock?.request('screen'); } catch { /* not supported */ } };
       wake();
       const vis = () => { if (!document.hidden) { wake(); tick(); } };
       document.addEventListener('visibilitychange', vis);
       return () => {
         clearInterval(timer);
+        cd.reset();
         document.removeEventListener('visibilitychange', vis);
         try { lock?.release(); } catch { /* ignore */ }
       };

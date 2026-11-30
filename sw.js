@@ -3,12 +3,12 @@
 // New versions on the server are NOT picked up automatically: they only arrive when the user taps
 // Profile → "Check for updates" → "Update now", which clears this cache and reloads the app.
 // VERSION is what the update button compares against – bump it on every release.
-const VERSION = 'buildup-v3.0.0';
+const VERSION = 'buildup-v3.1.0';
 const APP_CACHE = 'buildup-app';
 const FONT_CACHE = 'buildup-fonts';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
-  'js/app.js', 'js/i18n.js', 'js/figure.js', 'js/clip.js', 'js/store.js', 'js/ui.js', 'js/router.js', 'js/nav.js', 'js/tabbar.js', 'js/logic/milestones.js', 'js/screens/cards.js', 'js/skeleton.js',
+  'js/app.js', 'js/i18n.js', 'js/figure.js', 'js/clip.js', 'js/store.js', 'js/ui.js', 'js/router.js', 'js/nav.js', 'js/tabbar.js', 'js/logic/milestones.js', 'js/screens/cards.js', 'js/skeleton.js', 'js/voice.js',
   'js/data/exercises.js', 'js/data/clips.js', 'js/data/equipment.js', 'js/data/exercises-gear.js', 'js/data/exercises-more.js', 'js/data/exercises-de.js', 'js/data/quotes.js', 'js/data/options.js',
   'js/logic/plan.js', 'js/logic/stats.js', 'js/logic/quotes.js', 'js/logic/food.js', 'js/logic/reminders.js', 'js/logic/session.js', 'js/logic/update.js', 'js/logic/progression.js', 'js/logic/challenge.js', 'js/logic/water.js', 'js/logic/gear.js', 'js/logic/gear-ai.js',
   'js/screens/story.js', 'js/screens/onboarding.js', 'js/screens/startup.js', 'js/screens/home.js', 'js/screens/workout.js',

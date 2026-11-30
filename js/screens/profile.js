@@ -81,6 +81,7 @@ export function render() {
         ${menu('#/settings/language', 'globe', L('Language', 'Sprache'), lang === 'de' ? 'Deutsch' : 'English')}
         ${menu('#/settings/reminders', 'bell', L('Notifications', 'Benachrichtigungen'), r.enabled ? `${L('On', 'An')} · ${r.time}` : L('Off', 'Aus'))}
         ${menu('#/settings/appearance', 'appearance', L('Appearance', 'Darstellung'), L('Light, dark, colour', 'Hell, Dunkel, Farbe'))}
+        ${menu('#/settings/sound', 'voice', L('Sound & voice', 'Ton & Stimme'), db.settings.voiceCount !== false ? L('Voice countdown on', 'Sprach-Countdown an') : L('Off', 'Aus'))}
         ${menu('#/profile/edit', 'edit', L('Edit profile', 'Profil bearbeiten'))}
         ${menu('#/settings/data', 'data', L('Data management', 'Datenverwaltung'), L('Backup, reset, delete', 'Sichern, zurücksetzen, löschen'))}
         ${menu('#/settings/about', 'info', L('About BUILD UP', 'Über BUILD UP'))}

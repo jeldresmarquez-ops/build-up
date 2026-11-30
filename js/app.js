@@ -21,6 +21,7 @@ import * as challenge from './screens/challenge.js';
 import * as water from './screens/water.js';
 import * as equipment from './screens/equipment.js';
 import { startLoop } from './logic/reminders.js';
+import { primeVoice } from './voice.js';
 import { startWaterLoop } from './logic/water.js';
 
 // [pattern, screen, tab (null = stays in the current tab), flags]
@@ -115,6 +116,9 @@ function startShell() {
   startLoop();
   startWaterLoop();
 }
+
+// iPhone allows speech only after a tap: the first tap anywhere unlocks the voice countdown.
+document.addEventListener('click', primeVoice, { once: true, capture: true });
 
 // Android / Chrome: keep the install prompt so the Profile page can offer one-tap install.
 window.addEventListener('beforeinstallprompt', e => {

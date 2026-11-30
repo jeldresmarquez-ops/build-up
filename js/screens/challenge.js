@@ -6,6 +6,7 @@ import { EX } from '../data/exercises.js';
 import { CHALLENGES, DAYS_TOTAL, plan, active, targetOn, dayNo, finished, doneOn, start, toggle, end } from '../logic/challenge.js';
 import { figureSvg, animateFigures } from '../figure.js';
 import { beep } from './session.js';
+import { countdown, primeVoice } from '../voice.js';
 import { go, refresh } from '../router.js';
 
 let choice = null;
@@ -33,6 +34,7 @@ export async function confirmEndChallenge() {
 
 function stopTimer() {
   clearInterval(timer?.iv);
+  timer?.cd?.reset();
   timer = null;
 }
 
@@ -121,6 +123,7 @@ export function render() {
           const left = Math.ceil((timer.end - Date.now()) / 1000);
           const el = view.querySelector('[data-cd]');
           if (el) el.textContent = Math.max(0, left);
+          timer.cd.update(left);
           if (left <= 0) {
             const n = timer.n;
             stopTimer(); beep(2);
@@ -151,7 +154,8 @@ export function render() {
         if (b.matches('[data-timer]')) {
           const cur = active(), n = Math.min(dayNo(cur), DAYS_TOTAL);
           beep(1);
-          timer = { n, end: Date.now() + targetOn(cur, n) * 1000 };
+          primeVoice();
+          timer = { n, end: Date.now() + targetOn(cur, n) * 1000, cd: countdown() };
           refresh(); return;
         }
         if (b.matches('[data-stop-timer]')) { stopTimer(); refresh(); return; }
