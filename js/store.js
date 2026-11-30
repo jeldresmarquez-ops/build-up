@@ -22,7 +22,7 @@ const defaults = () => ({
   foods: [],
   pending: [],
   reminders: { enabled: false, time: '18:00', days: [0, 2, 4], lastFired: null, notify: false },
-  settings: { accent: 'electric', motion: true, lang: null, theme: 'dark', voiceCount: true, voiceName: null },
+  settings: { accent: 'electric', motion: true, lang: null, theme: 'dark', voiceCount: true, voice: 'v1' },
   challenge: null,
   water: { days: {}, goalMl: null, glass: 250, remind: false, lastDrink: 0, lastRemind: 0, drinks: {}, recent: [] },
   equipment: { items: [], notes: {}, photos: [], usePlans: true },

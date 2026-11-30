@@ -123,7 +123,7 @@ export function render() {
           const left = Math.ceil((timer.end - Date.now()) / 1000);
           const el = view.querySelector('[data-cd]');
           if (el) el.textContent = Math.max(0, left);
-          timer.cd.update(left);
+          timer.cd.update(timer.end - Date.now());
           if (left <= 0) {
             const n = timer.n;
             stopTimer(); beep(2);

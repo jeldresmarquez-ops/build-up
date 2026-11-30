@@ -7,9 +7,9 @@ import { clearNav } from '../nav.js';
 import { REMIND_TIMES } from './onboarding.js';
 import { exportBackup } from '../logic/milestones.js';
 import { resetProgression } from '../logic/progression.js';
-import { voiceSupported, langVoices, pickVoice, onVoicesChanged, sample, stopVoice } from '../voice.js';
+import { VOICES, sample, stopVoice } from '../voice.js';
 
-export const VERSION = '3.1.0';
+export const VERSION = '3.2.0';
 
 export function render({ page }) {
   const fn = { language, reminders, appearance, sound, data, about }[page];
@@ -139,31 +139,28 @@ function appearance() {
 
 function sound() {
   const s = db.settings;
-  const ok = voiceSupported();
-  const list = langVoices().slice(0, 8);
-  const cur = pickVoice();
-  const vopt = (name, title, sub, on) => `<button type="button" class="opt ${on ? 'on' : ''}" data-voice="${esc(name)}">
-    <span class="grow"><span class="row-title">${title}</span>${sub ? `<span class="row-sub" style="display:block">${sub}</span>` : ''}</span>
+  const cur = VOICES.find(v => v.id === s.voice) || VOICES[0];
+  const vopt = (v, i) => `<button type="button" class="opt ${cur.id === v.id ? 'on' : ''}" data-voice="${v.id}">
+    <span class="grow"><span class="row-title">${L('Voice {n}', 'Stimme {n}', { n: i + 1 })}</span>
+      <span class="row-sub" style="display:block">${L('English · “ten, nine … one, zero”', 'Englisch · „ten, nine … one, zero“')}</span></span>
     <span class="opt-check">${icon('check')}</span></button>`;
   return {
     html: `${backBar('#/profile', L('Sound & voice', 'Ton & Stimme'))}
-      <div class="card list-card">${toggleRow('v-on', L('Voice countdown', 'Sprach-Countdown'), L('A voice counts down the last 10 seconds – during rests, timed exercises and the challenge.', 'Eine Stimme zählt die letzten 10 Sekunden runter – bei Pausen, Übungen auf Zeit und der Challenge.'), ok && s.voiceCount !== false)}</div>
-      ${!ok ? `<p class="note">${L('Your browser has no speech output, so you will only hear the beep.', 'Dein Browser hat keine Sprachausgabe. Du hörst dann nur den Piepton.')}</p>` : `
-      <button class="btn btn-outline btn-block" data-sample>${icon('voice', 'ic-sm')} ${L('Listen: 3, 2, 1', 'Probe hören: 3, 2, 1')}</button>
-      ${list.length > 1 ? `<div><p class="eyebrow">${L('Voice', 'Stimme')}</p><div class="mt-sm">
-        ${list.map((v, i) => vopt(v.name, esc(v.name.replace(/^(Microsoft|Google)\s+/, '').replace(/\s+-\s+.*$|\s*\(.*\)\s*$/, '') || v.name), i === 0 ? L('Recommended', 'Empfohlen') : '', cur?.name === v.name)).join('')}</div></div>` : ''}
-      <p class="note">${L('The voice comes from your phone – nothing is downloaded and no video is shown. If your iPhone is on silent, you may not hear it.', 'Die Stimme kommt von deinem Handy – es wird nichts heruntergeladen und kein Video gezeigt. Steht dein iPhone auf lautlos, hörst du sie eventuell nicht.')}</p>`}`,
+      <div class="card list-card">${toggleRow('v-on', L('Voice countdown', 'Sprach-Countdown'), L('A voice counts down the last 10 seconds – during rests, timed exercises and the challenge.', 'Eine Stimme zählt die letzten 10 Sekunden runter – bei Pausen, Übungen auf Zeit und der Challenge.'), s.voiceCount !== false)}</div>
+      <div><p class="eyebrow">${L('Voice', 'Stimme')}</p><div class="mt-sm">${VOICES.map(vopt).join('')}</div>
+        <p class="note mt-sm">${L('Tap a voice to hear it.', 'Tipp auf eine Stimme, um sie zu hören.')}</p></div>
+      <button class="btn btn-outline btn-block" data-sample>${icon('voice', 'ic-sm')} ${L('Listen: 3, 2, 1, 0', 'Probe hören: 3, 2, 1, 0')}</button>
+      <p class="note">${L('Only the voice is played – no video is shown. Recordings from Freesound: ', 'Es läuft nur die Stimme – es wird kein Video gezeigt. Aufnahmen von Freesound: ')}${VOICES.map((v, i) => `${L('Voice', 'Stimme')} ${i + 1} ${esc(v.by)} (${v.license})`).join(' · ')}</p>`,
     mount(view) {
-      const off = onVoicesChanged(() => refresh());
-      view.querySelector('#v-on')?.addEventListener('change', e => { s.voiceCount = e.target.checked; save(); if (!e.target.checked) stopVoice(); });
+      view.querySelector('#v-on').addEventListener('change', e => { s.voiceCount = e.target.checked; save(); if (!e.target.checked) stopVoice(); });
       view.addEventListener('click', e => {
         if (e.target.closest('[data-sample]')) { sample(); return; }
         const b = e.target.closest('[data-voice]');
         if (!b) return;
-        s.voiceName = b.dataset.voice; save(); refresh();
-        sample();
+        s.voice = b.dataset.voice; save(); refresh();
+        sample(b.dataset.voice);
       });
-      return off;
+      return stopVoice;
     },
   };
 }
@@ -232,6 +229,7 @@ function about() {
       <div class="card list-card">
         <div class="row"><div class="grow"><div class="row-title">${L('Version', 'Version')}</div></div><span class="muted">${VERSION}</span></div>
         <div class="row"><div class="grow"><div class="row-title">${L('Food data', 'Lebensmitteldaten')}</div><div class="row-sub" style="white-space:normal">${L('Open Food Facts – open database (ODbL), maintained by volunteers.', 'Open Food Facts – offene Datenbank (ODbL), gepflegt von Freiwilligen.')}</div></div></div>
+        <div class="row"><div class="grow"><div class="row-title">${L('Countdown voices', 'Countdown-Stimmen')}</div><div class="row-sub" style="white-space:normal">${VOICES.map((v, i) => `${L('Voice', 'Stimme')} ${i + 1}: <a href="${v.url}" target="_blank" rel="noopener">${esc(v.by)}</a> (${v.license})`).join('<br>')}<br>${L('via Freesound.org, trimmed and volume-adjusted.', 'über Freesound.org, gekürzt und in der Lautstärke angepasst.')}</div></div></div>
         <div class="row"><div class="grow"><div class="row-title">${L('Your data', 'Deine Daten')}</div><div class="row-sub" style="white-space:normal">${L('Stored only on this device.', 'Nur auf diesem Gerät gespeichert.')}</div></div></div>
       </div>
       <div class="card"><p class="eyebrow">${L('Good to know', 'Gut zu wissen')}</p>

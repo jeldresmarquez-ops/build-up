@@ -12,15 +12,14 @@ import { levelInfo, weekGoal, exportBackup, snoozeBackup, celebrate } from '../l
 import { levelCard, backupCard } from './cards.js';
 import { figureSvg, animateFigures } from '../figure.js';
 import { stepFor } from '../logic/progression.js';
-import { countdown, primeVoice } from '../voice.js';
+import { countdown, primeVoice, audioCtx } from '../voice.js';
 
 const RATING = { easy: () => L('Easy', 'Leicht'), hard: () => L('Hard', 'Schwer'), help: () => L('With help', 'Mit Hilfe') };
 export { RATING };
 
-let audio;
 export function beep(times = 1) {
   try {
-    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    const audio = audioCtx();
     for (let i = 0; i < times; i++) {
       const o = audio.createOscillator(), g = audio.createGain();
       o.frequency.value = 880; o.connect(g); g.connect(audio.destination);
@@ -129,7 +128,7 @@ export function render() {
     if (s.phase === 'rest' || s.phase === 'timed') {
       const left = S.remaining(s);
       if (cnt) cnt.textContent = Math.ceil(left / 1000);
-      cd.update(Math.ceil(left / 1000));
+      cd.update(left);
       const it = S.current(s), e = EX[it.exId];
       if (s.phase === 'timed' && e.perSide && it.mode !== 'time' && !halfBeeped && left <= it.target * 1000) {
         halfBeeped = true; beep(1);

@@ -1,96 +1,107 @@
-// Spoken countdown ("zehn, neun … eins") with the phone's own built-in voice.
-// Nothing is downloaded and nothing is shown – it is only sound.
+// Spoken countdown "ten, nine … one, zero" – two real recorded voices (Freesound, CC BY).
+// Each file is 11 s long: the number for "N seconds left" sounds at second 10 − N.
+// Played with Web Audio, so it is only sound – nothing is shown.
 import { db } from './store.js';
-import { lang, locale } from './i18n.js';
 
-const synth = typeof window !== 'undefined' ? window.speechSynthesis : null;
-export const voiceSupported = () => !!synth && typeof window.SpeechSynthesisUtterance !== 'undefined';
-export const voiceOn = () => voiceSupported() && db.settings.voiceCount !== false;
+export const VOICES = [
+  { id: 'v1', file: 'media/countdown-1.mp3', by: 'dbosst (Remix) · tim.kahn', license: 'CC BY 3.0', url: 'https://freesound.org/people/dbosst/sounds/464145/' },
+  { id: 'v2', file: 'media/countdown-2.mp3', by: 'drotzruhn', license: 'CC BY 4.0', url: 'https://freesound.org/people/drotzruhn/sounds/407640/' },
+];
+const LEN = 10; // seconds from "ten" to "zero"
 
-const WORDS = {
-  de: ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn'],
-  en: ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'],
-};
-
-// Known female voices on iPhone, Android, Windows and Mac (German first).
-const FEMALE = /anna|helena|petra|marlene|katja|hedda|vicki|steffi|google deutsch|samantha|karen|moira|tessa|serena|kate|susan|zira|hazel|libby|sonia|female|weiblich|frau/i;
-// Joke and robot voices (iPhone/Mac) – never picked automatically, not offered.
-const ODD = /bubbles|bells|boing|jester|organ|whisper|zarvox|trinoids|cellos|bad news|good news|albert|wobble|superstar|ralph|junior|bahh|eddy|flo\b|grandma|grandpa|reed|rocko|sandy|shelley|oma|opa/i;
-const GOOD = /premium|enhanced|erweitert|natural|neural|online/i;
-
-let voices = [];
-const listeners = new Set();
-let key = '';
-function load() {
-  const next = synth?.getVoices?.() || [];
-  const k = next.map(v => v.name).join('|');
-  if (k === key) return; // only react when the list really changed
-  key = k; voices = next;
-  [...listeners].forEach(fn => fn()); // copy: a listener may re-render and register a new one
-}
-if (synth) {
-  load();
-  synth.addEventListener?.('voiceschanged', load);
-}
-export function onVoicesChanged(fn) { listeners.add(fn); return () => listeners.delete(fn); }
-
-const score = v => (FEMALE.test(v.name) ? 10 : 0) + (GOOD.test(v.name) ? 3 : 0) + (v.localService ? 1 : 0);
-
-// voices for the app language, best (female, good quality) first
-export function langVoices() {
-  const pre = lang === 'de' ? 'de' : 'en';
-  return voices
-    .filter(v => String(v.lang || '').toLowerCase().startsWith(pre) && !ODD.test(v.name))
-    .sort((a, b) => score(b) - score(a));
+let ctx;
+export function audioCtx() {
+  try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); } catch { ctx = null; }
+  return ctx;
 }
 
-export function pickVoice() {
-  const list = langVoices();
-  return list.find(v => v.name === db.settings.voiceName) || list[0] || null;
+export const voiceOn = () => db.settings.voiceCount !== false && !!audioCtx();
+const current = () => VOICES.find(v => v.id === db.settings.voice) || VOICES[0];
+
+// decoded recordings, loaded once
+const buffers = {};
+function load(v) {
+  if (!buffers[v.id]) {
+    buffers[v.id] = fetch(v.file)
+      .then(r => r.arrayBuffer())
+      .then(b => new Promise((ok, no) => audioCtx().decodeAudioData(b, ok, no)))
+      .catch(() => { delete buffers[v.id]; return null; });
+  }
+  return buffers[v.id];
+}
+const ready = {}; // id -> AudioBuffer once decoded (play must not wait)
+function preload(v = current()) {
+  if (!audioCtx()) return;
+  load(v).then(b => { if (b) ready[v.id] = b; });
 }
 
-// iPhone only allows speech after a tap – the first tap in the app unlocks it.
+// iPhone only plays sound after a tap – the first tap in the app unlocks it.
 let primed = false;
 export function primeVoice() {
-  if (primed || !voiceSupported()) return;
+  const c = audioCtx();
+  if (!c) return;
+  if (c.state === 'suspended') c.resume().catch(() => {});
+  if (db.settings.voiceCount !== false) preload(); // cached after the first time
+  if (primed) return;
   primed = true;
-  try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); } catch { /* ignore */ }
+  try { const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(0); } catch { /* ignore */ }
 }
 
-export function say(text, { force = false } = {}) {
-  if (!(force ? voiceSupported() : voiceOn())) return;
-  try {
-    if (synth.speaking || synth.pending) synth.cancel(); // never lag behind the clock
-    const u = new SpeechSynthesisUtterance(text);
-    const v = pickVoice();
-    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = locale;
-    u.rate = 1.05; u.pitch = 1; u.volume = 1;
-    synth.speak(u);
-  } catch { /* speech not available */ }
+// ---------- one playing countdown at a time ----------
+let playing = null; // { src, t0, offset }
+// offset < 0 = start that many seconds from now (so "ten" is never cut off)
+function start(buf, offset) {
+  stop(true);
+  const c = audioCtx();
+  if (!c || !buf) return;
+  if (c.state === 'suspended') c.resume().catch(() => {});
+  const src = c.createBufferSource();
+  src.buffer = buf; src.connect(c.destination);
+  const delay = Math.max(0, -offset);
+  src.start(c.currentTime + delay, Math.max(0, offset));
+  playing = { src, t0: c.currentTime + delay, offset: Math.max(0, offset) };
+  src.onended = () => { if (playing?.src === src) playing = null; };
 }
-
-export const numberWord = n => (WORDS[lang] || WORDS.en)[n] ?? String(n);
-
-export function stopVoice() {
-  try { if (synth?.speaking || synth?.pending) synth.cancel(); } catch { /* ignore */ }
+const position = () => (playing ? playing.offset + (ctx.currentTime - playing.t0) : null);
+function stop(force) {
+  if (!playing) return;
+  if (!force && position() > LEN - 0.4) return; // let the last word ("zero") finish
+  try { playing.src.stop(); } catch { /* already stopped */ }
+  playing = null;
 }
+export const stopVoice = () => stop(true);
 
-// Says each of the last 10 seconds once. Call update() with the whole seconds left.
+// Follows a timer. Call update() with the milliseconds left (several times per second).
 export function countdown() {
-  let last = null;
+  let active = false;
   return {
-    update(sec) {
-      if (sec > 10 || sec < 1) { if (sec > 10) last = null; return; }
-      if (sec === last) return;
-      last = sec;
-      say(numberWord(sec));
+    update(ms) {
+      if (!voiceOn()) return;
+      const want = LEN - ms / 1000; // where in the recording we should be
+      const buf = ready[current().id];
+      if (!buf) { preload(); return; }
+      // just before "ten": schedule it exactly (the timer only checks a few times per second)
+      if (ms > LEN * 1000) {
+        if (ms <= LEN * 1000 + 400) { if (!active) { start(buf, want); active = true; } return; }
+        if (active) { stop(true); active = false; }
+        return;
+      }
+      if (ms <= 0) return;
+      const pos = position();
+      if (!active || pos == null || Math.abs(pos - want) > 0.3) {
+        if (want > LEN - 0.3) return; // too late to start – the timer is about to end
+        start(buf, want);
+        active = true;
+      }
     },
-    reset() { last = null; stopVoice(); },
+    reset() { if (active) stop(false); active = false; },
   };
 }
 
-// "Probe hören": three, two, one
-export function sample() {
+// "Probe hören": the last three numbers of a voice
+export async function sample(id) {
   primeVoice();
-  [3, 2, 1].forEach((n, i) => setTimeout(() => say(numberWord(n), { force: true }), i * 1000));
+  const v = VOICES.find(x => x.id === id) || current();
+  const buf = await load(v);
+  if (buf) { ready[v.id] = buf; start(buf, LEN - 3.3); }
 }
